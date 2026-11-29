@@ -1,7 +1,7 @@
 package com.termux.x11.shiroikuma;
 
 import android.app.Activity;
-import android.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -102,12 +102,12 @@ public class ExportImportPanel {
             return;
         mBox.removeAllViews();
 
-        TextView title = mUi.text(mActivity.getString(R.string.shiroikuma_eim_title), 18, ShiroikumaDialogs.YELLOW, true);
+        TextView title = mUi.text(mActivity.getString(R.string.shiroikuma_eim_title), 18, mUi.ink(), true);
         title.setGravity(Gravity.CENTER);
         title.setPadding(0, dp(2), 0, dp(6));
         mBox.addView(title);
 
-        TextView desc = mUi.text(mActivity.getString(R.string.shiroikuma_eim_desc), 13, ShiroikumaDialogs.YELLOW, false);
+        TextView desc = mUi.text(mActivity.getString(R.string.shiroikuma_eim_desc), 13, mUi.ink(), false);
         desc.setAlpha(0.85f);
         desc.setPadding(0, 0, 0, dp(10));
         mBox.addView(desc);
@@ -142,17 +142,17 @@ public class ExportImportPanel {
         box.setPadding(dp(12), dp(10), dp(12), dp(10));
         String label = dirLabel(mActivity);
         String remembered = label == null ? rememberedDirLabel(mActivity) : null;
-        box.setBackground(mUi.boxBackground(label != null ? ShiroikumaDialogs.YELLOW : ShiroikumaDialogs.WARN));
+        box.setBackground(mUi.boxBackground(label != null ? mUi.ink() : mUi.warn()));
         box.setOnClickListener(v -> mHost.pickExportDir(ShiroikumaExport.exportDirUri(mActivity)));
 
-        box.addView(mUi.text(mActivity.getString(R.string.shiroikuma_eim_dir_caption), 12, ShiroikumaDialogs.YELLOW, false));
+        box.addView(mUi.text(mActivity.getString(R.string.shiroikuma_eim_dir_caption), 12, mUi.ink(), false));
         String shown = label != null ? label
                 : remembered != null ? remembered
                 : mActivity.getString(R.string.shiroikuma_eim_dir_unset_long);
-        box.addView(mUi.text(shown, 15, label != null ? ShiroikumaDialogs.YELLOW : ShiroikumaDialogs.WARN, true));
+        box.addView(mUi.text(shown, 15, label != null ? mUi.ink() : mUi.warn(), true));
         if (remembered != null) {
             // Restored from a backup: the folder is known, only the grant is gone.
-            TextView hint = mUi.text(mActivity.getString(R.string.shiroikuma_eim_dir_regrant), 12, ShiroikumaDialogs.WARN, false);
+            TextView hint = mUi.text(mActivity.getString(R.string.shiroikuma_eim_dir_regrant), 12, mUi.warn(), false);
             hint.setPadding(0, dp(2), 0, 0);
             box.addView(hint);
         }
@@ -212,7 +212,7 @@ public class ExportImportPanel {
                 warn = false;
             }
         }
-        TextView tv = mUi.text(msg, 14, warn ? ShiroikumaDialogs.WARN : ShiroikumaDialogs.YELLOW, false);
+        TextView tv = mUi.text(msg, 14, warn ? mUi.warn() : mUi.ink(), false);
         tv.setAlpha(warn ? 1f : 0.8f);
         tv.setPadding(dp(2), 0, 0, dp(8));
         return tv;
@@ -265,7 +265,7 @@ public class ExportImportPanel {
         Button importButton = mUi.pill(mActivity.getString(R.string.shiroikuma_eim_import), v -> onImportClicked());
         ((LinearLayout.LayoutParams) importButton.getLayoutParams()).rightMargin = dp(8);
         row.addView(importButton);
-        row.addView(mUi.pill(mActivity.getString(R.string.shiroikuma_eim_export), v -> onExportClicked()));
+        row.addView(mUi.mainPill(mActivity.getString(R.string.shiroikuma_eim_export), v -> onExportClicked())); // the panel's main action
         return row;
     }
 
@@ -346,7 +346,7 @@ public class ExportImportPanel {
         for (DocumentFile f : backups)
             labels.add(f.getName());
         labels.add(mActivity.getString(R.string.shiroikuma_eim_browse));
-        mUi.list(mActivity.getString(R.string.shiroikuma_eim_pick_backup), labels, which -> {
+        mUi.list(mActivity.getString(R.string.shiroikuma_eim_pick_backup), labels, ShiroikumaIcons.ICON_EXPORT, which -> {
             if (which >= backups.size())
                 mHost.pickImportFile();
             else
@@ -394,6 +394,7 @@ public class ExportImportPanel {
             // component in com.termux), so the committed values are already what they read; this
             // is upstream's own "a preference changed from outside" signal so an open window and an
             // open preferences screen redraw from them.
+            ShiroikumaTheme.changed(); // the import may have brought other colours: every painter paints again
             app.sendBroadcast(new Intent("com.termux.x11.ACTION_PREFERENCES_CHANGED")
                     .putExtra("key", "")
                     .putExtra("fromBroadcast", true)
@@ -424,7 +425,7 @@ public class ExportImportPanel {
         });
         ((LinearLayout.LayoutParams) later.getLayoutParams()).rightMargin = dp(10);
         buttons.addView(later);
-        buttons.addView(mUi.pill(mActivity.getString(R.string.shiroikuma_eim_restart_now), v -> {
+        buttons.addView(mUi.mainPill(mActivity.getString(R.string.shiroikuma_eim_restart_now), v -> {
             dialog.dismiss();
             dismiss();
             restartMainActivity();

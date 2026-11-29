@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- shiroikuma-termux-x11 fork: Japanese labels for upstream's choice lists that have labels of
+     their own. The arrays upstream uses for labels AND stored values (displayResolutionVariants,
+     userActionsValues, …) cannot be translated here — that would change what is stored; their
+     labels come from shiroikuma_value_labels, where they are shown (ShiroikumaSkin.localizeEntries).
+     "System" stays as upstream wrote it: its code looks that entry up by this very text and
+     replaces it with lorie_pref_screenIdleTimeoutSystem, which is translated. -->
+<resources>
+    <string-array name="touchscreenInputModesEntries">
+        <item>トラックパッド</item>
+        <item>タッチ画面の模倣</item>
+        <item>直接タッチ</item>
+    </string-array>
+    <string-array name="screenIdleTimeoutEntries">
+        <item>なし（画面を点けたまま）</item>
+        <item>1 分</item>
+        <item>5 分</item>
+        <item>10 分</item>
+        <item>20 分</item>
+        <item>1 時間</item>
+        <item>System</item>
+    </string-array>
+    <string-array name="transformCapturedPointerEntries">
+        <item>しない</item>
+        <item>時計回り</item>
+        <item>反時計回り</item>
+        <item>上下逆</item>
+        <item>自動（タッチパッド向け）</item>
+    </string-array>
+</resources>
