@@ -1,8 +1,8 @@
 package com.termux.x11.shiroikuma;
 
-import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.view.MenuItem;
+import android.view.View;
 
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
@@ -11,14 +11,15 @@ import androidx.appcompat.widget.Toolbar;
 import com.termux.x11.R;
 
 /**
- * The host of the 白い熊 Termux X11 UI page: a black toolbar titled 「白い熊 Termux X11 UI」 over
- * {@link ShiroikumaUiFragment}. Reached from the launcher shortcut, a long-press on the extra-keys
- * bar's PREFERENCES key or on the PREFERENCES button of the not-connected screen, and the first row
- * of the app's own Preferences screen.
+ * Host of the 白い熊 Termux X11 UI page: a toolbar over {@link ShiroikumaUiFragment}. Reached from
+ * the launcher's static shortcut, from a long-press on the PREFERENCES key (the extra-keys bar's
+ * gear and the not-connected screen's button), and from the first row of upstream's Preferences
+ * screen.
  *
- * <p>In the sharedUid flavour it runs — like every other component of this app — inside Termux's
- * process ({@code android:process="com.termux"}, see {@code lorie-app/src/sharedUid/AndroidManifest.xml}),
- * which is what lets an import's committed preferences be seen at once by the X window.
+ * <p>Neither its layout nor its theme carries a colour: ground, toolbar and system bars are painted
+ * here from their roles, the rows by {@link ShiroikumaRows}. In the sharedUid flavour this activity
+ * runs in Termux's process like every other component, which is what lets an import's committed
+ * preferences be seen at once by the X window.
  */
 public class ShiroikumaUiActivity extends AppCompatActivity {
 
@@ -34,14 +35,24 @@ public class ShiroikumaUiActivity extends AppCompatActivity {
             bar.setDisplayHomeAsUpEnabled(true);
             bar.setTitle(R.string.shiroikuma_ui_title);
         }
-        Drawable nav = toolbar.getNavigationIcon();
-        if (nav != null)
-            nav.setTint(ShiroikumaDialogs.YELLOW);
+        applyPageColors();
 
         if (savedInstanceState == null)
             getSupportFragmentManager().beginTransaction()
                     .replace(R.id.shiroikuma_fragment, new ShiroikumaUiFragment())
                     .commit();
+    }
+
+    /** Ground, toolbar and system bars from their roles; called again whenever a colour changes. */
+    public void applyPageColors() {
+        View root = findViewById(R.id.shiroikuma_root);
+        if (root != null)
+            root.setBackgroundColor(ShiroikumaTheme.color(this, ShiroikumaTheme.PAGE_BG));
+        getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(ShiroikumaTheme.color(this, ShiroikumaTheme.PAGE_BG)));
+        Toolbar toolbar = findViewById(R.id.shiroikuma_toolbar);
+        if (toolbar != null)
+            ShiroikumaSkin.toolbar(toolbar);
+        ShiroikumaSkin.bars(getWindow());
     }
 
     @Override

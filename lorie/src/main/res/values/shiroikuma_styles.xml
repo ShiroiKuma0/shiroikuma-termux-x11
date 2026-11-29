@@ -1,17 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- shiroikuma-termux-x11 fork (Phase 4): the theme of the 白い熊 Termux X11 UI page — black ground,
-     yellow ink, yellow accent (switch and checkbox tint). Upstream's styles.xml is untouched. -->
+<!-- shiroikuma-termux-x11 fork: the styles of the fork. They carry NO colour of a themed surface:
+     every colour is a role in ShiroikumaTheme, applied in code. -->
 <resources>
+    <!-- The 白い熊 Termux X11 UI page. The one colour here is the window's ground before any code
+         runs — drawn by the platform, repainted from the page-ground role in onCreate. -->
     <style name="ShiroikumaUiTheme" parent="@style/Theme.AppCompat.NoActionBar">
         <item name="android:windowBackground">@android:color/black</item>
-        <item name="colorPrimary">@android:color/black</item>
-        <item name="colorPrimaryDark">@android:color/black</item>
-        <item name="colorAccent">#FFFF00</item>
-        <item name="android:textColorPrimary">#FFFF00</item>
-        <item name="android:textColorSecondary">#C8C800</item>
-        <item name="android:statusBarColor">@android:color/black</item>
-        <item name="android:navigationBarColor">@android:color/black</item>
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
         <item name="preferenceTheme">@style/PreferenceThemeOverlay</item>
     </style>
+
+    <!-- Laid over the theme of upstream's activities at run time (ShiroikumaSkin): every view they
+         and their dialogs inflate passes through our inflater. No colour. -->
+    <style name="ShiroikumaSkin">
+        <item name="viewInflaterClass">com.termux.x11.shiroikuma.ShiroikumaViewInflater</item>
+    </style>
+
+    <item name="shiroikuma_switch_look" type="id" />
+    <item name="shiroikuma_skin_state" type="id" />
 </resources>
