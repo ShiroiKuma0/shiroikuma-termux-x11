@@ -17,6 +17,140 @@ tip, not tags (Termux:X11 has no releases), and the version string pins that com
 
 ---
 
+## 白い熊 Termux X11 `1.03.01+2026-11-23.00-59.g24ce2076+008` — 2026-11-29
+
+**Upstream sync.** Built on upstream `termux/termux-x11`, branch `master`, commit [`24ce2076`](https://github.com/termux/termux-x11/commit/24ce2076) (2026-11-23 00:59 UTC — *build(deps): bump gradle-wrapper from 9.9.1 to 9.9.2*), upstream version literal `1.03.01`, `versionCode 15` — both unchanged, so the build counter simply continues (`versionCode 150008`). Sixty-seven new upstream commits, the largest sync so far: the renderer moved into the X server process, the cursor got a surface of its own, X displays can open as separate Android windows, and upstream's own nightly became a release build. Four submodules moved (xserver 21.1.26, libX11 1.8.14, libXfont 2.0.9, xorgproto 2026.1).
+
+### The fork's own layer
+
+No fork feature changed in this release; every customization was re-verified after the rebase.
+
+- **The sharedUid overlay is upstream's one line now.** Upstream replaced its per-component list in
+  `lorie-app/src/sharedUid/AndroidManifest.xml` with a single
+  `<application android:process="com.termux" />`. The fork's four own entries there — the
+  **白い熊 Termux X11 UI** page, the automation receiver, provider and data service — are gone with
+  it: they inherit the process from the application. Upstream's new build check
+  (`verifySharedUidReleaseProcess`) confirms on every build that no component runs outside
+  `com.termux`, ours included. The fork's diff against upstream in that file is now empty.
+- **The fork's two lines in `MainActivity` sit beside upstream's new "Displays" button.** The long
+  press on PREFERENCES of the not-connected screen still opens the 白い熊 Termux X11 UI page and the
+  HELP button still opens this fork's README.
+- **Export / Import picks up the new preference by itself.** The `settings` category dumps every key
+  of the preference files, so upstream's new `invertScrolling` is exported and restored without a
+  change to the fork.
+- **The release build now takes upstream's route to the native libraries.** Upstream configures every
+  build type alike and lets the release variant reuse the libraries compiled for debug (both are
+  `RelWithDebInfo`). The fork's release settings in `shiroikuma.gradle` still apply on top: the APK is
+  signed with the family certificate, minified, and not debuggable.
+- **The loader's messages are still the fork's.** Upstream now builds the loader as a release variant;
+  the fork's override of its "application is not found" and "signature mismatch" texts covers every
+  variant, so the `termux-x11` command keeps naming 白い熊 Termux X11 and this repository's releases
+  page.
+
+### The two artefacts
+
+- **`shiroikuma-termux-x11_1.03.01+2026-11-23.00-59.g24ce2076+008_sharedUid.apk`** — the signed
+  release build of the `sharedUid` flavour, one universal APK for all four ABIs, `versionCode 150008`;
+  installs over `+007` in place.
+- **`shiroikuma-termux-x11_1.03.01+2026-11-23.00-59.g24ce2076+008_termux-x11-nightly.deb`** — the
+  companion package (the `termux-x11` command and its loader, built against this fork's certificate).
+  It is smaller than before: `loader.apk` now holds only `classes.dex`. Its internal Debian version is
+  still `1.03.01-0`, so `dpkg -i` replaces the installed one in place; keep
+  `apt-mark hold termux-x11-nightly` set so `pkg upgrade` cannot swap in upstream's loader, which
+  refuses this app's signature.
+
+### Upstream since `0e1ebb4c` (67 commits)
+
+**Rendering**
+
+- **The renderer runs in the X server process** (`bf6663e`, with `0ed1fe7`, `ea5ee14`, `b742ee8`,
+  `488dbbd`). The activity no longer draws: it hands its Surface to the server through Binder and
+  writes the view parameters into the shared server state. The renderer lock became a plain mutex,
+  the capability test runs on the renderer context, a freshly connected server receives the surface
+  at once, and a heartbeat is sent as soon as a server generation starts.
+- **The cursor has its own surface** (`cdfd3f9`). The server draws the cursor image into a separate
+  `SurfaceView` that the activity moves, so a cursor move no longer redraws the picture unless it
+  pans it.
+- **The GPU copy offload of Present is gone** (`a3c9c20`). It needed the CPU and GPU views of a
+  buffer to stay coherent, which aarch64 does not guarantee without cache maintenance that costs more
+  than the offload saved. `-disable-gpu-present` is still accepted and ignored. On the way there:
+  GPU copies clipped to the window's clip list (`29d4460`), damage reported in screen coordinates
+  and again once a copy is done (`b65e149`, `8ebcf1e`), Present deferred for buffers that cannot be
+  locked for the CPU (`05b0cb7`), incoherent CPU and GPU views detected (`a4b4d2e`), the copy rect
+  limit raised to 64 with the CPU fallbacks logged by reason (`c255a67`).
+- **Legacy drawing mode is faster**: only the damaged rows are uploaded (`982823f`) and the server no
+  longer waits for the GPU (`089a049`); the root damage is marked on every lock release (`10f4c63`).
+- **Locking and synchronization fixes**: GPU fence waits are bounded to 100 ms instead of forever
+  (`88073aa`); the root window lock is held until the end of the X request (`701ecd5`); the server
+  waits on a futex for the renderer to take the lock (`9ebfa66`); the synchronization point moved to
+  the renderer, which reduces ripple (`e8e9847`); the connection fd is passed to `lorie_mutex_lock`
+  (`7e5f5c5`); a received buffer's process-local lock state is reset (`3960a15`).
+- **DRI3 and pixmaps**: the received `AHardwareBuffer` is released when the import fails (`ccc6218`),
+  an imported pixmap keeps its requested size (`4f706f3`), the root window pixmap is prepared as
+  destination in `ExaCheckCopyWindow` (`09194f2`), and `-check-drawing` squares are drawn with GC
+  operations (`6dfb8b4`).
+- **Internal clean-up of `InitOutput.c`**: GLX configs are generated instead of read from an
+  871-line static table (`f1d9834`), the root pixmap is created in one function (`d5ef3c4`), and the
+  DRI3 buffer is received in one function (`69bb7e3`).
+
+**Several displays**
+
+- **An X display can be its own Android window** (`50af52a`). `termux-x11 :2 -tag second` opens that
+  display in a separate window; running the same tag again brings the window to the front instead of
+  opening a second one. Tagged windows start in freeform and leave Recents when closed. A new
+  **Displays** button on the not-connected screen lists the open displays and switches between them.
+  `ACTION_STOP` takes a `document_tag` extra to close one window, preference changes reach every open
+  window, and the key interceptor tracks pressed keys per window. Upstream's README section "Running
+  multiple displays as separate windows" has the commands.
+- **Every sharedUid component runs in `com.termux`** (`2c56cb6`), pinned on the application so that
+  the new tagged activity shares the process, and **the build fails if one does not** (`9a2dd63`).
+- **Lifecycle callbacks are skipped after a redirect to the tagged window** (`8d536db`).
+
+**Input**
+
+- **New preference "Invert scrolling direction"** for the mouse wheel and touchpad scrolling
+  (`ed43f97`).
+- **Touch**: simulated touch mode drags with the left button held (`fa3a8b4`) and releases it when a
+  second finger touches down (`17d7ed7`); a double tap is sent at the first tap's position
+  (`7e048ed`); a two-finger scroll no longer moves the cursor (`a917f23`); the button release of a
+  tap click is delayed by 30 ms so that applications see the click (`90acb76`).
+- **Keyboard**: keys above keycode 247 are delivered through keysyms (`e75548d`); Android's
+  F13–F24 are mapped (`1bb8d6f`); keys from an alphabetic keyboard that also reports a touchpad are
+  no longer filtered (`11c76bc`); all pressed keys are released when the activity disconnects, so a
+  modifier from the extra-keys bar cannot stay down after the app dies (`7349dfa`).
+- **Soft keyboard**: sticky Ctrl and Alt are released while the IME deletes text or moves the cursor
+  (`c8eaf24`); `deleteSurroundingTextInCodePoints` is handled (`67c7f06`); a newline in committed
+  text is sent as Return and carriage returns are dropped (`fea0ed2`).
+
+**Preferences and interface**
+
+- **Three defaults changed** — they apply only to a key you never set: display filtering is
+  `bilinear` instead of `nearest` (`f96fd98`), tap-to-move for touchpads is on (`dcb603e`), and
+  special keys of the extra-keys bar deactivate after each keypress (`80003ed`).
+- **An "X server stalled" overlay** appears when the server stops sending heartbeats (`dfa0c08`).
+
+**Compatibility**
+
+- **Android 7 works again** (`e3a1657`): runtimes that ignore `@CriticalNative` are detected at load
+  time and get regular JNI wrappers; before, the activity never connected to the server there.
+- **The native library is chosen by process bitness** (`29a9482`), which fixes loading
+  `libXlorie.so` under `app_process32` on a 64-bit device.
+
+**Build, packaging and dependencies**
+
+- **Upstream's nightly is the release build now** (`3bf4324`): every build type is configured alike,
+  the release variant reuses the debug variant's native libraries, and the loader is built as
+  release too.
+- **The companion package ships only `classes.dex` as `loader.apk`** (`c5d0920`) — `app_process`
+  reads nothing else; the packages are about 17 % smaller.
+- **X.Org stack**: xserver 21.1.25 and then 21.1.26 (`a31042e`, `3753efd`), libX11 1.8.14
+  (`a31042e`), libXfont 2.0.9 and xorgproto 2026.1 (`e85aa49`).
+- **Housekeeping**: Gradle wrapper 9.8.0 → 9.9.2 in five steps, Kotlin stdlib 2.4.21,
+  `gradle/actions` 6.4.1, two changes to the Dependabot workflow, and the README's Android version
+  corrected to 7.
+
+---
+
 ## 白い熊 Termux X11 `1.03.01+2026-10-01.03-18.g0e1ebb4c+007` — 2026-10-02
 
 **Upstream sync.** Built on upstream `termux/termux-x11`, branch `master`, commit [`0e1ebb4c`](https://github.com/termux/termux-x11/commit/0e1ebb4c) (2026-10-01 03:18 UTC — *build(deps): bump gradle/actions from 6.3.0 to 6.4.0*), upstream version literal `1.03.01`, `versionCode 15` — both unchanged, so the build counter simply continues (`versionCode 150007`). Eight new upstream commits; one of them touches `TermuxX11ExtraKeys.java`, the file that carries this fork's long-press hook, but in separate hunks — the fork's eleven commits rebased with **no conflict**. No submodule gitlink moved and no `cpp/patches/*.patch` changed.
