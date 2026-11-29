@@ -6,11 +6,11 @@
 
 **The Termux X server add-on — an X window that never throttles your shell, with one-zip backups a sister app can run for you.**
 
-A fork of [Termux:X11](https://github.com/termux/termux-x11) (`termux/termux-x11`) with **major additions**: the `sharedUid` flavour as the only shipped shape (the X window lives in Termux's own process, so Termux is never background-throttled while a graphical app is in front), the **白い熊 Termux X11 UI** page (long-press the gear extra key), **Export / Import** of every preference to a single `.zip`, the sister-app **backup-automation contract v2** so 保存復元 can back the app up unattended, a **matching companion `termux-x11-nightly` package** whose loader accepts this fork's signature, the black/yellow traced launcher icon, and a version string pinned to the exact upstream commit each build sits on.
+A fork of [Termux:X11](https://github.com/termux/termux-x11) (`termux/termux-x11`) with **major additions**: the `sharedUid` flavour as the only shipped shape (the X window lives in Termux's own process, so Termux is never background-throttled while a graphical app is in front), the **白い熊 Termux X11 UI** page (long-press the gear extra key), the **black-yellow theme on every screen and dialog with every colour settable**, an **app language of its own** and a **full Japanese translation**, **Export / Import** of every preference to a single `.zip`, the sister-app **backup-automation contract v2** so 保存復元 can back the app up unattended, a **matching companion `termux-x11-nightly` package** whose loader accepts this fork's signature, the black/yellow traced launcher icon, and a version string pinned to the exact upstream commit each build sits on.
 
 Installs **over** the stock Termux:X11 (app id `com.termux.x11` kept so the Termux package ecosystem keeps working); the whole family — Termux, Termux API, Termux X11, Termux GUI and 白い熊 GNU Emacs — shares Android UID `com.termux` and is signed with one key, so every member must come from these forks.
 
-**📥 Latest release: [`1.03.01+2026-11-23.00-59.g24ce2076+008`](https://github.com/ShiroiKuma0/shiroikuma-termux-x11/releases/latest)** — [all releases & downloads »](https://github.com/ShiroiKuma0/shiroikuma-termux-x11/releases) · [changelog »](CHANGELOG.md)
+**📥 Latest release: [`1.03.01+2026-11-23.00-59.g24ce2076+009`](https://github.com/ShiroiKuma0/shiroikuma-termux-x11/releases/latest)** — [all releases & downloads »](https://github.com/ShiroiKuma0/shiroikuma-termux-x11/releases) · [changelog »](CHANGELOG.md)
 
 </div>
 
@@ -24,14 +24,14 @@ Upstream's nightly ships both of its flavours as debug builds, `standalone` firs
 
 ## 🐻 The 白い熊 Termux X11 UI page
 
-One black-and-yellow page in the house look — section headings underlined in `#FFFF00`, 72 dp rows, pill buttons, bordered black dialogs — holding everything this fork adds. It is never more than one gesture away:
+One black-and-yellow page holding everything this fork adds: an **App settings** pill, a **chip index** — one small chip per section; tap to jump, long-press to drag and reorder — and twelve **folding sections**, each with its own coloured icon. It is never more than one gesture away:
 
 - **long-press the gear key** (PREFERENCES) on the extra-keys bar — a generic long-press hook added to `ExtraKeysView` that upstream's keys did not have;
 - **long-press the Preferences button** on the not-connected screen;
 - the **launcher shortcut** `白い熊 Termux X11 UI` (long-press the app icon);
 - the **first row** of upstream's Preferences screen.
 
-The page carries the Export / Import section (with the automation rows inside it) and a Reset row that clears only the page's own preferences file. The preferences screen's *version* row shows the fork version string, so you always know which upstream commit you are running.
+The page carries **App language**, the Export / Import section (with the automation rows inside it), nine colour sections and Maintenance. The preferences screen's *version* row shows the fork version string, so you always know which upstream commit you are running.
 
 ---
 
@@ -58,6 +58,18 @@ The `termux-x11` command in the Termux prefix is a loader that verifies the **si
 
 ---
 
+## 🎨 Black and yellow on every surface — and every colour yours to set
+
+The not-connected screen, upstream's Preferences screen, every dialog (stock ones included), the toasts and the extra-keys bar are black with `#FFFF00`: buttons are outlined pills, never filled; switches are a round outline with a solid dot; every row has an icon coloured by what it does. None of it is pinned: **69 colour roles**, each a swatch row on the UI page in the section of its item, with a reset per colour and for all of them. Upstream's layouts are not edited for this — they are repainted at run time — so the fork keeps rebasing onto every upstream commit without conflicts.
+
+---
+
+## 🌐 Its own language, and all of it in Japanese
+
+**App language** is the first section of the UI page: 日本語, English or the system's, for this app only — Termux, whose process the app shares, keeps its own. Upstream ships no translation; this fork carries a complete Japanese one, upstream's strings included, checked for gaps on every build.
+
+---
+
 ## ⚫🟡 The traced icon, and our name everywhere
 
 The launcher art is a black/yellow line tracing — the chevron, the X box with its orbit, the underscore — generated from `design/shiroikuma-termux-x11-icon.svg` by `tools/icon/emit_launcher.py` into upstream's own file names (adaptive background / foreground / monochrome included), so upstream's adaptive-icon wrappers stay untouched. The app is **白い熊 Termux X11** on the launcher, in the notification (channel and title), on the accessibility-service row; the HELP button, the loader's error messages and the `.deb`'s `Homepage:` all point at this repository.
@@ -73,7 +85,7 @@ Five apps share Android UID `com.termux` — [shiroikuma-termux](https://github.
 ## 🔢 A version that names the upstream commit
 
 Termux:X11 has no releases — its `nightly` tag moves with every `master` commit while the literal `1.03.01` stands still for months. This fork rebases `custom` onto every upstream commit and pins the base in the version:
-`<upstream version>+<upstream base date>.<HH-MM>.g<sha8>+<NNN>`, e.g. `1.03.01+2026-11-23.00-59.g24ce2076+008` — upstream `24ce2076` committed 2026-11-23 00:59 UTC, our eighth build overall, the first on that base. `versionCode` = upstream code × 10000 + N, and the build counter runs monotonically across syncs so an update is never a downgrade.
+`<upstream version>+<upstream base date>.<HH-MM>.g<sha8>+<NNN>`, e.g. `1.03.01+2026-11-23.00-59.g24ce2076+009` — upstream `24ce2076` committed 2026-11-23 00:59 UTC, our ninth build overall, the second on that base. `versionCode` = upstream code × 10000 + N, and the build counter runs monotonically across syncs so an update is never a downgrade.
 
 ---
 
