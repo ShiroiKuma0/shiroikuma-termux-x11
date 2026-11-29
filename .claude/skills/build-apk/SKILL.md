@@ -106,7 +106,7 @@ Verify a build when in doubt:
 # → 50b47e8f09b8781fccc998df3fc5c02de0dd9670a3d37e6cacba9f4e76319604
 ~/android-sdk/build-tools/36.0.0/aapt dump badging <apk> | head -1
 # → package: name='com.termux.x11' versionCode='15000N' versionName='1.03.01+…+NNN'
-grep SIGNATURE shell-loader/build/generated/source/buildConfig/debug/com/termux/x11/shell_loader/BuildConfig.java
+grep SIGNATURE shell-loader/build/generated/source/buildConfig/release/com/termux/x11/shell_loader/BuildConfig.java
 # → the Java Arrays.hashCode of that certificate's DER (-553873970 for the family key)
 ```
 
