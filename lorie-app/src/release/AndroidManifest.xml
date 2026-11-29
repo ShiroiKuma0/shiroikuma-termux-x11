@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- shiroikuma-termux-x11 fork: the app's declared languages (Android 13+). A file of our own in
+     the release source set, so that upstream's manifests stay as upstream wrote them. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:localeConfig="@xml/locales_config" />
+</manifest>

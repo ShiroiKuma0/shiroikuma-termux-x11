@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- shiroikuma-termux-x11: the languages the app ships. Declared to the system (android:localeConfig,
+     Android 13+, from lorie-app/src/release/AndroidManifest.xml) and READ by the App language picker
+     (AppLanguage.shippedTags), so picker and declaration cannot drift apart. -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="en" />
+    <locale android:name="ja" />
+</locale-config>

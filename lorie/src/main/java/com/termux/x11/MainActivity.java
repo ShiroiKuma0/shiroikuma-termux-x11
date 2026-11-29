@@ -209,7 +209,7 @@ public class MainActivity extends AppCompatActivity {
                 tagSet.add(pendingTag);
         tagSet.remove(tag);
         if (tagSet.isEmpty()) {
-            Toast.makeText(this, R.string.displays_dialog_empty, Toast.LENGTH_SHORT).show();
+            com.termux.x11.shiroikuma.ShiroikumaToast.makeText(this, R.string.displays_dialog_empty, Toast.LENGTH_SHORT).show(); // shiroikuma fork: the themed toast, text in the app's language
             return;
         }
         List<String> tags = new ArrayList<>(tagSet);

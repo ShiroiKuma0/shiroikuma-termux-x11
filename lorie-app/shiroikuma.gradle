@@ -187,6 +187,20 @@ if (forkKeystorePropertiesFile.exists()) {
 // own script applies it before it forces this project's evaluation) and otherwise when it is.
 project(':lorie').pluginManager.withPlugin('com.android.library') {
     project(':lorie').dependencies.add('implementation', 'androidx.documentfile:documentfile:1.0.1')
+    // The App language section needs AppCompatDelegate.setApplicationLocales (AppCompat 1.6);
+    // androidx.preference 1.2.1 alone resolves an older AppCompat.
+    project(':lorie').dependencies.add('implementation', 'androidx.appcompat:appcompat:1.6.1')
+}
+
+// --- Japanese: every translatable string must exist in values-ja --------------------------------
+// The fork's own strings are generated in both languages from one table
+// (tools/shiroikuma/gen_strings.py); upstream's are translated by hand. This compares every key set
+// and the placeholders, and stops buildFork on a gap.
+def checkJapanese = tasks.register('checkJapanese', Exec) {
+    group = 'verification'
+    description = 'Fails when a translatable string of values/ has no entry in values-ja/.'
+    workingDir rootDir
+    commandLine 'python3', 'tools/shiroikuma/check_ja.py'
 }
 
 // --- release build type --------------------------------------------------------------------------
@@ -217,7 +231,7 @@ def forkUserHome = System.getProperty('user.home')
 def buildForkTask = tasks.register('buildFork') {
     group = 'build'
     description = 'Build the signed sharedUid release APK + the companion .deb, copy both to ~/tmp, and bump BUILD_NUMBER.'
-    dependsOn 'assembleSharedUidRelease', ':shell-loader:buildCompanionPackage'
+    dependsOn checkJapanese, 'assembleSharedUidRelease', ':shell-loader:buildCompanionPackage'
 
     doLast {
         def apkDir = forkReleaseApkDir.get().asFile
