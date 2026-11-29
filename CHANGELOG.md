@@ -17,6 +17,58 @@ tip, not tags (Termux:X11 has no releases), and the version string pins that com
 
 ---
 
+## 白い熊 Termux X11 `1.03.01+2026-11-23.00-59.g24ce2076+009` — 2026-11-29
+
+Built on the same upstream commit as `+008`: `termux/termux-x11`, branch `master`, commit [`24ce2076`](https://github.com/termux/termux-x11/commit/24ce2076) (2026-11-23 00:59 UTC), upstream version literal `1.03.01`, `versionCode 15` (`versionCode 150009`). Nothing changed upstream; this release is the fork's own work: **the black-yellow theme on every surface with every colour settable, an app language of its own, and a Japanese translation of the whole app.**
+
+The new screens are compared in the code against the theme's checklist; they have not yet been checked on a device.
+
+### Black-yellow, everywhere — and every colour settable
+
+- **Upstream's screens are repainted at run time, never edited.** The fork is rebased onto every upstream commit, so upstream's layouts, styles and code keep the colours upstream wrote; `ShiroikumaSkin` paints them from the fork's colour roles after they are drawn up, and does work only when a role or the painted tree changed.
+- **69 colour roles, one table** (`ShiroikumaTheme`), each a swatch row on the UI page in the section of its item: Not-connected screen, Buttons, Preferences screen, Dialogs, Switches and marks, Extra keys and overlays, Toasts, Bars, This page. A tap opens the colour picker and the page follows live; a long-press puts that one colour back to its default; **Reset all colours** is in Maintenance. The defaults are black and `#FFFF00`. The roles live in the page's own preferences file, so they travel in the Export / Import `.zip`.
+- **The not-connected screen**: ground, text and the X mark in their roles; the four glyph buttons (Preferences, Displays, Help, Exit) as thin outlined rings; the "X server stalled" notice as a framed panel.
+- **Upstream's Preferences screen**: every row has an icon coloured by what the row does and sized by its label; a row that opens a screen or a dialog, or runs something, is an outlined pill with a ›; every switch is the outlined one — a round outline with a solid dot, never filled; sliders, dividers, the top bar and the system bars follow their roles.
+- **Every dialog, stock ones included**: a bordered black panel, title and text in the dialog roles, buttons as outlined pills — the confirming one 3 dp and bold, "Reset" in red — text fields and selection marks in their own roles. The "Displays" list and the backup picker are full-width pills with an icon. No line that builds a dialog was touched: a colourless theme overlay routes every inflated view through the fork's inflater, which dresses it as it joins a dialog.
+- **Toasts** are framed panels in the toast roles.
+- **The extra-keys bar stays a key grid** — keys are keys, not pills — with four colours of its own (key ground and label, pressed ground, active label); its text-input page and the mouse buttons drawn over the X picture have roles too.
+- Not themed: what the X clients draw (the picture and its cursor), and the notification, which the system draws.
+
+### The 白い熊 Termux X11 UI page, rebuilt
+
+- **"App settings"** — a thick pill at the top that opens upstream's Preferences screen.
+- **A chip index**: one small outlined chip per section, each with the section's icon and exactly as wide as its content. A tap unfolds the section and scrolls to it; a long-press drags the chip, the chips reorder under the finger, and the sections follow.
+- **Twelve folding sections**, all folded by default, each heading with an icon in one of seven colours that say what kind of thing the section is. Order and fold state are remembered and travel in the export. **Reset section order** is in Maintenance.
+- Rows only as tall as their content; actions are pills that hug their label; a row with an explanation has a bold label, dim-gold text and a thin rule at its left.
+- The old "Reset the 白い熊 UI preferences" row is replaced by the two Maintenance actions.
+
+### App language
+
+- **"App language" is the first section and the first chip.** One row, "Language: …", opens the picker: 日本語 and English as two pinned pills with their flags, and "System default" in the box below.
+- The choice is this app's alone. The app's components run inside Termux's process, so the fork never changes the process-wide locale: 白い熊 Termux and the X applications keep their languages.
+- The choice is stored with the page's preferences (so it is exported), re-asserted at every start, and declared to the system for Android 13 and later.
+
+### Japanese — the whole app
+
+- Upstream ships no translation. Every string is now Japanese as well: upstream's 108 strings and its choice lists, and the fork's 166 strings — 269 translatable strings in all.
+- Upstream uses some arrays both for a choice list's labels and for the values it stores (`native`, `no action`, `top`). Translating those arrays would change what is stored, so their labels are translated where they are shown instead, and the stored values stay upstream's.
+- The handful of texts upstream wrote as literals in its code — "Permission denied", "Extra keys config", "Copied to clipboard" and the like — are translated where they are shown, so upstream's lines stay untouched.
+- The fork's strings are generated in both languages from one table (`tools/shiroikuma/gen_strings.py`); `tools/shiroikuma/check_ja.py` compares every key set and placeholder, and `buildFork` refuses to build on a gap.
+- Left in English: the two messages the `termux-x11` command prints in the terminal, and "sec" / "min" in one summary.
+
+### Under the hood
+
+- Six marked lines in four upstream source files: one in `LorieApp` that installs the painter, five `Toast.makeText` calls redirected to the themed toast. No upstream layout, style, drawable or string was edited.
+- `androidx.appcompat:appcompat:1.6.1` is added from the fork's own Gradle script, for the per-app language.
+- The fork's layouts and styles carry no colour; the one that remains is the black window ground the platform draws before any code runs.
+
+### The two artefacts
+
+- **`shiroikuma-termux-x11_1.03.01+2026-11-23.00-59.g24ce2076+009_sharedUid.apk`** — the signed release build of the `sharedUid` flavour, one universal APK for all four ABIs, `versionCode 150009`; installs over `+008` in place.
+- **`shiroikuma-termux-x11_1.03.01+2026-11-23.00-59.g24ce2076+009_termux-x11-nightly.deb`** — the companion package (the `termux-x11` command and its loader, built against this fork's certificate). Its internal Debian version is still `1.03.01-0`, so `dpkg -i` replaces the installed one in place; keep `apt-mark hold termux-x11-nightly` set so `pkg upgrade` cannot swap in upstream's loader, which refuses this app's signature.
+
+---
+
 ## 白い熊 Termux X11 `1.03.01+2026-11-23.00-59.g24ce2076+008` — 2026-11-29
 
 **Upstream sync.** Built on upstream `termux/termux-x11`, branch `master`, commit [`24ce2076`](https://github.com/termux/termux-x11/commit/24ce2076) (2026-11-23 00:59 UTC — *build(deps): bump gradle-wrapper from 9.9.1 to 9.9.2*), upstream version literal `1.03.01`, `versionCode 15` — both unchanged, so the build counter simply continues (`versionCode 150008`). Sixty-seven new upstream commits, the largest sync so far: the renderer moved into the X server process, the cursor got a surface of its own, X displays can open as separate Android windows, and upstream's own nightly became a release build. Four submodules moved (xserver 21.1.26, libX11 1.8.14, libXfont 2.0.9, xorgproto 2026.1).
