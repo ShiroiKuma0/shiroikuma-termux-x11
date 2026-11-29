@@ -57,6 +57,7 @@ public class LorieApp extends Application {
     @SuppressLint("ObsoleteSdkInt")
     public void onCreate() {
         super.onCreate();
+        com.termux.x11.shiroikuma.ShiroikumaSkin.install(this); // shiroikuma fork: app language, and every screen and dialog painted from the colour roles
 
         // A platform-supplied Context can identify as the host app's package in sharedUid builds.
         Context prefsCtx = this;

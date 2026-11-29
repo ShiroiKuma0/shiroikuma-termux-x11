@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- shiroikuma-termux-x11 fork: the Japanese translation of upstream's strings.xml — upstream ships
+     no translation at all. One entry for every translatable key of values/strings.xml
+     (tools/shiroikuma/check_ja.py compares the key sets and the placeholders). The app name is a
+     brand and stays as the default file writes it. -->
+<resources>
+    <string name="not_connected">未接続</string>
+    <string name="no_server_signal">Xサーバーが応答していません</string>
+    <string name="preferences_button_text">設定</string>
+    <string name="help_button_text">ヘルプ</string>
+    <string name="exit_button_text">終了</string>
+    <string name="displays_button_text">ディスプレイ</string>
+    <string name="displays_dialog_title">ディスプレイ</string>
+    <string name="displays_dialog_empty">ほかに開いているディスプレイはありません</string>
+    <string name="extra_keys_config_desc">ここでは Termux アプリと同じ書式で extra-keys の値を設定できます（<a href="http://wiki.termux.com/wiki/Touch_Keyboard#Extra_Keys_Row">こちら</a>を参照）。さらに次のキーも使えます。\n
+<b>META</b>: <i>META キー</i>\n
+<b>KEYBOARD</b>: <i>ソフトキーボードの切り替え</i>\n
+<b>PREFERENCES</b>: <i>設定を開く</i>\n
+<b>MOUSE_HELPER</b>: <i>マウス補助の切り替え</i>\n
+<b>STYLUS_HELPER</b>: <i>スタイラスのクリック切り替え表示</i>\n
+<b>ZOOM_IN</b>: <i>拡大</i>\n
+<b>ZOOM_OUT</b>: <i>縮小</i>\n
+<b>ZOOM_RESET</b>: <i>拡大率を元に戻す</i>\n
+<b>EXIT</b>: <i>アプリを終了</i></string>
+    <string name="lorie_notification_content_text">下に引くと操作を表示します</string>
+    <string name="lorie_notification_open_preferences">設定</string>
+    <string name="lorie_notification_exit">終了</string>
+    <string name="lorie_notification_restart_activity">再起動</string>
+    <string name="lorie_notification_toggle_soft_keyboard">IME の切り替え</string>
+    <string name="lorie_notification_toggle_additional_key_bar">追加キーボードの切り替え</string>
+    <string name="lorie_notification_release_pointer_and_keyboard_capture">占有を解除</string>
+    <string name="lorie_notification_toggle_fullscreen">全画面の切り替え</string>
+
+    <string name="lorie_pref_main">設定</string>
+    <string name="lorie_pref_output">出力</string>
+    <string name="lorie_pref_pointer">ポインター</string>
+    <string name="lorie_pref_kbd">キーボード</string>
+    <string name="lorie_pref_other">その他</string>
+    <string name="lorie_pref_version">バージョン</string>
+    <string name="lorie_pref_ekbar">追加キーバーの設定</string>
+    <string name="lorie_pref_userActions">操作に対する動作</string>
+
+    <string name="lorie_pref_displayResolutionMode">画面解像度のモード</string>
+    <string name="lorie_pref_displayScale">表示倍率（%）</string>
+    <string name="lorie_pref_displayResolutionExact">画面解像度</string>
+    <string name="lorie_pref_displayResolutionCustom">画面解像度</string>
+    <string name="lorie_pref_displayFilteringMode">表示の補間方式</string>
+    <string name="lorie_pref_adjustResolution">設定した解像度を画面の向きに合わせる</string>
+    <string name="lorie_pref_displayStretch">画面いっぱいに引き伸ばす</string>
+    <string name="lorie_pref_Reseed">ソフトキーボードの表示中に画面を合わせ直す</string>
+    <string name="lorie_pref_Reseed_summary">ソフトキーボードが開いている間、画面の大きさを調整します。</string>
+    <string name="lorie_pref_PIP">ピクチャー イン ピクチャー</string>
+    <string name="lorie_pref_PIP_summary">ホームボタンや履歴ボタンを押したとき、アプリを小窓で表示します</string>
+    <string name="lorie_pref_fullscreen">全画面</string>
+    <string name="lorie_pref_fullscreen_summary">端末の画面で没入モードを切り替えます</string>
+    <string name="lorie_pref_forceOrientation">画面の向き</string>
+    <string name="lorie_pref_hideCutout">画面の切り欠きを隠す（ある場合）</string>
+    <string name="lorie_pref_screenIdleTimeout">無操作時に画面を消すまでの時間</string>
+
+    <string name="lorie_pref_touchMode">タッチ画面の入力方式</string>
+    <string name="lorie_pref_scaleTouchpad">タッチパッドに表示倍率を適用する</string>
+    <string name="lorie_pref_showStylusClickOverride">スタイラスのクリック選択を表示</string>
+    <string name="lorie_pref_showStylusClickOverride_summary">スタイラスのタッチを左・中・右クリックに切り替えます（スタイラスのみ）</string>
+    <string name="lorie_pref_stylusIsMouse">スタイラスをマウスとして使う</string>
+    <string name="lorie_pref_stylusIsMouse_summary">スタイラスをマウスのように動作させます。有効にすると、スタイラスはカーソルの移動とクリックだけを行い、筆圧・角度・傾きは無視されます。</string>
+    <string name="lorie_pref_stylusButtonContactModifierMode">スタイラスのボタンを接触時のみ有効にする</string>
+    <string name="lorie_pref_stylusButtonContactModifierMode_summary">ボタンを押したままスタイラスが画面に触れたときだけ、右クリックや中クリックを送ります。</string>
+    <string name="lorie_pref_showMouseHelper">マウスクリック補助を表示</string>
+    <string name="lorie_pref_showMouseHelper_summary">タッチパッドと合わせて使える画面上のマウスボタン</string>
+    <string name="lorie_pref_pointerCapture">可能なら外部ポインター機器を占有する</string>
+    <string name="lorie_pref_pointerCapture_summary">ハードウェアのポインター操作をすべて受け取ります。Esc キーを押すとポインターは Android に戻ります。</string>
+    <string name="lorie_pref_transformCapturedPointer">占有したポインターの動きを回転する</string>
+    <string name="lorie_pref_invertScrolling">スクロールの向きを反転</string>
+    <string name="lorie_pref_invertScrolling_summary">マウスホイールとタッチパッドのスクロールの向きを反転します。</string>
+    <string name="lorie_pref_capturedPointerSpeedFactor">占有したポインターの速度（%）</string>
+    <string name="lorie_pref_tapToMove">タッチパッドのタップで移動を有効にする</string>
+    <string name="lorie_pref_ignoreGamepadEvents">ゲームパッドの入力を無視</string>
+    <string name="lorie_pref_ignoreGamepadEvents_summary">ゲームパッドやジョイスティックの操作を X サーバーに渡しません</string>
+    <string name="lorie_pref_zoomFollowsCursor">拡大中はカーソルに合わせて表示を動かす</string>
+
+    <string name="lorie_pref_showAdditionalKbd">追加キーボードを表示</string>
+    <string name="lorie_pref_showAdditionalKbd_summary">追加キーの並んだキーボードを表示します。</string>
+    <string name="lorie_pref_showIMEWhileExternalConnected">外部キーボード接続中も IME を表示</string>
+    <string name="lorie_pref_showIMEWhileExternalConnected_summary">ハードウェアキーボードの接続中もソフトキーボードを表示します。</string>
+    <string name="lorie_pref_preferScancodes">可能ならスキャンコードを優先</string>
+    <string name="lorie_pref_preferScancodes_summary">ハードウェアキーボードの配列を X サーバー側で扱います（デスクトップ環境の設定または setxkbmap）。</string>
+    <string name="lorie_pref_hardwareKbdScancodesWorkaround">ハードウェアキーボードのスキャンコード対策</string>
+    <string name="lorie_pref_hardwareKbdScancodesWorkaround_summary">一部の端末でスキャンコードを修正します。複数の配列を使うと問題が出ることがあります。</string>
+    <string name="lorie_pref_dexMetaKeyCapture">システムのショートカットを横取りする</string>
+    <string name="lorie_pref_dexMetaKeyCapture_summary">Samsung DeX のみ。「Alt+F4」「Meta+D」「Meta+E」などを受け取れるようにします。</string>
+    <string name="lorie_pref_enableAccessibilityService">システムのショートカットを横取りするユーザー補助サービスを手動で有効にする</string>
+    <string name="lorie_pref_enableAccessibilityService_summary">ユーザー補助の設定を開きます。</string>
+    <string name="lorie_pref_enableAccessibilityServiceAutomatically">システムのショートカットを横取りするユーザー補助サービスを自動で有効にする</string>
+    <string name="lorie_pref_enableAccessibilityServiceAutomatically_summary">WRITE_SECURE_SETTINGS 権限が必要です。</string>
+    <string name="lorie_pref_pauseKeyInterceptingWithEsc">Esc キーでキーの横取りを一時停止</string>
+    <string name="lorie_pref_filterOutWinkey">横取りした Win（Meta/Mod4）キーを取り除く</string>
+    <string name="lorie_pref_filterOutWinkey_summary">横取り中も DeX のショートカットを使えるようにします。ユーザー補助サービスが必要です。</string>
+    <string name="lorie_pref_enforceCharBasedInput">文字単位の入力を強制</string>
+    <string name="lorie_pref_enforceCharBasedInput_summary">候補表示、予測入力、日中韓の言語入力を抑止します</string>
+
+    <string name="lorie_pref_clipboardEnable">クリップボードの共有</string>
+    <string name="lorie_pref_requestNotificationPermission">通知の権限を求める</string>
+    <string name="lorie_pref_xrMode">Meta Oculus XR モード</string>
+    <string name="lorie_pref_configureResponseToUserActions">操作に対する動作を設定</string>
+    <string name="lorie_pref_storeSecondaryDisplayPreferencesSeparately">外部ディスプレイの設定を別に保存</string>
+    <string name="lorie_pref_storeSecondaryDisplayPreferencesSeparately_summary">設定したいディスプレイでこの画面を開いてください</string>
+
+    <string name="lorie_pref_adjustHeightForEK">追加キーバーが画面を覆わないようにする</string>
+    <string name="lorie_pref_useTermuxEKBarBehaviour">追加キーバーの特殊キーをキー入力のたびに解除</string>
+    <string name="lorie_pref_useTermuxEKBarBehaviour_summary">特殊キーを固定するには長押しします</string>
+    <string name="lorie_pref_ekbarPosition">位置</string>
+    <string name="lorie_pref_ekbarPositionIgnoreOrientation">端末の向きにかかわらず位置を保つ</string>
+    <string name="lorie_pref_opacityEKBar">追加キーバーの不透明度（%）</string>
+    <string name="lorie_pref_extra_keys_config">追加キーの構成</string>
+
+    <string name="lorie_pref_swipeUpAction">三本指で上にスワイプ</string>
+    <string name="lorie_pref_swipeDownAction">三本指で下にスワイプ</string>
+    <string name="lorie_pref_volumeUpAction">音量を上げるボタン</string>
+    <string name="lorie_pref_volumeDownAction">音量を下げるボタン</string>
+    <string name="lorie_pref_backButtonAction">戻るボタン</string>
+    <string name="lorie_pref_notificationTapAction">通知をタップ</string>
+    <string name="lorie_pref_notificationButton0Action">通知の一つ目のボタン</string>
+    <string name="lorie_pref_notificationButton1Action">通知の二つ目のボタン</string>
+    <string name="lorie_pref_mediaKeysAction">メディアキー</string>
+
+    <string name="lorie_pref_summary_requiresExactOrCustom">「画面解像度のモード」が「指定」または「カスタム」のときに使えます</string>
+    <string name="lorie_pref_summary_requiresIntercepting">DeX モードまたはユーザー補助サービスでシステムのショートカットを横取りしているときに使えます</string>
+    <string name="lorie_pref_summary_requiresTrackpadAndNative">「タッチ画面の入力方式」が「トラックパッド」で、「画面解像度のモード」が「本来の解像度」以外のときに使えます</string>
+    <string name="lorie_pref_summary_screenIdleTimeoutConflict">⚠️ システムの画面消灯時間（%s）のほうが長く、そちらが優先されます</string>
+    <string name="lorie_pref_screenIdleTimeoutSystem">システム（%s）</string>
+</resources>
