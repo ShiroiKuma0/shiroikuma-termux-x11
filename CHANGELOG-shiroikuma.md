@@ -17,11 +17,18 @@ number of its own that rises by one with every build. Signed builds live on the
 
 ---
 
-## Unreleased
+## 1.03.01+2026-12-08.07-49.gaa6ae9b6+000 — 2026-12-08
 
 ### 白い熊 Termux X11
 
+**An upstream sync; the fork's own code is unchanged from `+011`.** It installs over `+011` as an ordinary update (version code `150012` after `150011`).
+
 - **Synced onto upstream [`aa6ae9b6`](https://github.com/termux/termux-x11/commit/aa6ae9b) (2026-12-08).** The rebase was clean; nothing of ours changed. The build counter starts again at `+000` on the new base.
+
+### The two artefacts
+
+- `shiroikuma-termux-x11_1.03.01+2026-12-08.07-49.gaa6ae9b6+000_sharedUid.apk` — the app (four ABIs, signed with the `com.termux` family key).
+- `shiroikuma-termux-x11_1.03.01+2026-12-08.07-49.gaa6ae9b6+000_termux-x11-nightly.deb` — the companion package with the native loader that accepts this signature. Install it in Termux with `dpkg -i` and keep it with `apt-mark hold termux-x11-nightly`.
 
 ### Upstream Termux:X11 aaccb557..aa6ae9b6 (1 commit)
 
