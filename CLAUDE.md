@@ -9,12 +9,11 @@ through CMake) wrapped in a small Java app (`lorie`), plus a companion Termux pa
 This repo (`ShiroiKuma0/shiroikuma-termux-x11`) is a fork. We track upstream's **`master` branch
 tip** on `master` and layer our customizations on `custom`.
 
-## Read this first
+## Sync, commit, release
 
-Before any work, read **`.claude/skills/build-apk/SKILL.md`** (canonical build + delivery — the APK
-*and* the companion `.deb`) and **`.claude/skills/upstream-new-version/SKILL.md`** (upstream sync +
-rebase, with the mandatory proceed-gated upstream-changes table). Publishing a release uses the
-**global** `/publish-version` skill — this repo has no local copy.
+Sync, commit and release are the global skills “up”, “c”, “p” with the sheet
+`~/.claude/skills/up/repos/shiroikuma-termux-x11.md` (rules: `~/.claude/skills/up/RULES.md`). This
+file holds only what is particular to the app's code.
 
 ## Fork workflow — READ THIS FIRST
 
@@ -55,7 +54,7 @@ pins the upstream base — the global **`git-versioning`** skill applies (see be
 | Export / Import | the first section of the page: 「Export / Import…」 panel (port of raikidoban's `ExportImportPanel`: transparent window, one bordered box, red/yellow directory box, last-export line, 全選択 + categories, pills Cancel ‖ Import Export; `.part` + rename; success closes info → panel → page; import → 「Later」/「Restart now」 = `makeRestartActivityTask(MainActivity)` **without** `Runtime.exit` — the page runs in Termux's process), 「Export directory」 (SAF tree, red "not set"), 「Last export」 (queried on resume, background thread). Engine `ShiroikumaExport` — categories, `manifest.json` + `settings.json`, merge-import with `commit()`, export-dir prefs, newest-export probe | `lorie/src/main/java/com/termux/x11/shiroikuma/{ExportImportPanel,ShiroikumaExport}.java` |
 | Automation contract v2 | §1 receiver `StateExportReceiver` (`com.termux.x11.action.{EXPORT_STATE,LIST_CATEGORIES,CANCEL_EXPORT}`, `goAsync` + worker — the export is a millisecond prefs dump, contract §1's allowed case; reply = fresh broadcast, `FLAG_INCLUDE_STOPPED_PACKAGES`, one terminal reply), §2 gate `AutomationAuth` (prefs `shiroikuma_automation`: `automation_enabled` ON, `automation_require_token` OFF, lazy `automation_token`, all `commit()`), §2a `AutomationProvider` (authority `com.termux.x11.automation`, `describe/export/import/cancel`, `AutomationCallers` exact name → uid → pinned cert, `AutomationJobs`), `AutomationDataService` (`dataSync` foreground, contract's read-extras → guarded `startForeground` → drain → early-returns recipe, `ERROR:no-foreground-start` via `AutomationForeground`), §3 `AutomationProgress` (shared sender, 500 ms throttle, 20 s heartbeat); manifest: receiver/provider/service, `FOREGROUND_SERVICE_DATA_SYNC`, `<meta-data shiroikuma.automation.{contract=2,format=1,min_format=1}>`, `<queries>` for `shiroikuma.oyokanri` + `shiroikuma.jiyusagyoban`; the sharedUid overlay is upstream's one-line `<application android:process="com.termux" />` (since 2026-11), which our four components inherit — upstream's `verifySharedUidReleaseProcess` task fails the build otherwise | `lorie/src/main/java/com/termux/x11/shiroikuma/automation/*.java`, `lorie/src/main/AndroidManifest.xml` (the block after `LorieApp$Receiver` + `<queries>`), `lorie-app/src/sharedUid/AndroidManifest.xml` |
 | `:lorie` dependencies + keep rules | `androidx.documentfile:documentfile:1.0.1` and `androidx.appcompat:appcompat:1.6.1` (for `AppCompatDelegate.setApplicationLocales`; `preference` alone resolves an older AppCompat) added to `:lorie` **from `shiroikuma.gradle`** (`pluginManager.withPlugin` → `dependencies.add`), so `lorie/build.gradle` stays byte-identical; `lorie-app/shiroikuma-proguard.pro` keeps the page's `Preference` subclasses and `ShiroikumaViewInflater` (named only by a string in a style) | `lorie-app/shiroikuma.gradle`, `lorie-app/shiroikuma-proguard.pro` |
-| Version tail | `versionName = "1.03.01+<base date>.<HH-MM>.g<sha8>+NNN"`, `versionCode = 15*10000+N` | `lorie-app/shiroikuma.gradle` |
+| Version tail | `versionName = "1.03.01+<base date>.<HH-MM>.g<sha8>+NNN"` (`BUILD_NUMBER`), `versionCode = FORK_VERSION_CODE` | `lorie-app/shiroikuma.gradle`, `gradle.properties` |
 | Signing | gitignored `keystore.properties` → `~/.android-keystores/shiroikuma-emacs-termux.jks` (alias `Emacs keystore`) for **both** `signingConfigs.release` and `signingConfigs.debug` | `lorie-app/shiroikuma.gradle` |
 | Release build type | R8 minify + resource shrink with `lorie-app/proguard-rules.pro`, mirroring upstream's debug config; `debuggable false` | `lorie-app/shiroikuma.gradle` |
 | Build task | `buildFork` = `assembleSharedUidRelease` + `:shell-loader:buildCompanionPackage` → APK + `.deb` to `~/tmp` → bump | `lorie-app/shiroikuma.gradle` |
@@ -103,17 +102,10 @@ failed"*. The fork's own `.deb` (built by `buildFork`, delivered next to the APK
 Termux — `dpkg -i shiroikuma-termux-x11_<ver>_termux-x11-nightly.deb` — and pinned with
 `apt-mark hold termux-x11-nightly`, or the next `pkg upgrade` swaps the loader back.
 
-### CHANGELOG.md is unified — never fork it, never overwrite upstream's
+### Changelog
 
-Upstream ships **no** `CHANGELOG.md` (its history is the `nightly` release's "Based on <sha>" line
-and `git log`). Ours is a root `CHANGELOG.md` created by the first `/publish-version`; every release
-section carries (a) our own changes and (b) an **"Upstream since `<previous base sha>`"** subsection
-distilled from the proceed-gate table of the `/upstream-new-version` run(s) that moved the base — that
-is the "merged changelog" published with each release. Our sections sit at the top, newest first,
-`## 白い熊 Termux X11 <tag> — <YYYY-MM-DD>`, each naming the upstream base it is built on; only the
-first lists everything, the rest are per-release deltas. Should upstream ever add a `CHANGELOG.md`,
-ours moves above it and upstream's text is never edited (`git diff CHANGELOG.md | grep -c '^-[^-]'`
-→ `0`). The same text goes in the GitHub release notes; the **global `/publish-version`** does both.
+Ours is `CHANGELOG-shiroikuma.md` at the root (upstream has none), in the shape the global rules
+fix; the app does not show it.
 
 ### Versioning & APK naming
 
@@ -131,17 +123,11 @@ ours moves above it and upstream's text is never edited (`git diff CHANGELOG.md 
 - The pin is `git merge-base HEAD master` (the upstream commit our patches sit on — not our HEAD, not
   `master`'s tip) shortened to 8 chars, plus that commit's committer date **and time, in UTC**
   (`%ct` epoch → `yyyy-MM-dd.HH-mm`). It moves only on a sync.
-- `BUILD_NUMBER` (in `gradle.properties`) is our per-build `N`:
-  `versionName = "1.03.01+<YYYY-MM-DD>.<HH-MM>.g<sha8>+<NNN>"` (e.g.
-  `1.03.01+2026-09-10.23-47.g53f84373+001`), `versionCode = 15 * 10000 + N` (e.g. `150001`).
-  Zero-padded to 3 digits **in the name only**. The `buildFork` task bumps it after every successful
-  build.
-- **`BUILD_NUMBER` runs MONOTONICALLY. Reset it to `1` ONLY if upstream's `versionCode 15` itself
-  moves** — never merely because a sync moved the `.g<sha>` pin. An installer compares `versionCode`
-  and nothing else; resetting `N` on a sync that left the code at 15 would send `versionCode`
-  backwards and make every sync a downgrade. `buildFork` enforces this: it records
-  `LAST_BUILT_VERSION_CODE` in `gradle.properties` and **refuses to build** a `versionCode` that does
-  not exceed it. Raise `BUILD_NUMBER` past the last built tail; never lower it.
+- `BUILD_NUMBER` (in `gradle.properties`) is the build counter within one base:
+  `versionName = "1.03.01+<YYYY-MM-DD>.<HH-MM>.g<sha8>+<NNN>"`, zero-padded to three digits, back
+  to `+000` on every new pin. The version code is `FORK_VERSION_CODE` in `gradle.properties`, a
+  plain number of its own (from `150011`), never computed from upstream's `versionCode 15`.
+  `buildFork` raises both after every successful build and refuses a file name already in `~/tmp`.
 - Artefacts, both carrying the **same** version string, copied to `~/tmp/`:
   `shiroikuma-termux-x11_<versionName>_sharedUid.apk` (the universal 4-ABI APK of the `sharedUid`
   flavour) and `shiroikuma-termux-x11_<versionName>_termux-x11-nightly.deb` (the companion package;
@@ -241,7 +227,7 @@ on it.
 | `termux-x11` CLI side inside the app process | `lorie/src/main/java/com/termux/x11/CmdEntryPoint.java` (+ `cpp/lorie/cmdentrypoint.cpp`) |
 | Touch/mouse/keyboard input | `lorie/src/main/java/com/termux/x11/input/`, `utils/` |
 | Extra-keys bar | `lorie/src/main/java/com/termux/x11/extrakeys/` |
-| 白い熊 UI page, Export/Import, automation (ours) | `lorie/src/main/java/com/termux/x11/shiroikuma/` (+ `automation/`), `lorie/src/main/res/{xml/preferences_shiroikuma_ui.xml, values/shiroikuma_*.xml, layout/*shiroikuma*.xml}` |
+| 白い熊 UI page, Export/Import, automation (ours) | `lorie/src/main/java/com/termux/x11/shiroikuma/` (+ `automation/`), `lorie/src/main/res/{values/shiroikuma_*.xml, layout/*shiroikuma*.xml}` |
 | Preferences screen (generates `Prefs.java` at build time) | `lorie/src/main/res/xml/preferences.xml`, `lorie/build.gradle` → `generatePrefs` |
 | Native X server glue (DDX) | `lorie/src/main/cpp/lorie/`, recipes in `cpp/recipes/*.cmake`, patches in `cpp/patches/` |
 | Submodules (X.Org stack) | `lorie/src/main/cpp/{xserver,libx11,pixman,libepoxy,…}` |
@@ -249,32 +235,24 @@ on it.
 | App shell, flavours, signing | `lorie-app/build.gradle`, `lorie-app/src/{main,sharedUid}/AndroidManifest.xml` |
 | Loader + companion package | `shell-loader/src/main/c/loader.cpp` (native `termux-x11`; started as `termux-x11-preference` it changes preferences), `shell-loader/companion-package.gradle`; the app side is `lorieMain()` in `lorie/src/main/cpp/lorie/{loader.c,binder-adapter.cpp}` |
 | Version literals | `lorie/version.gradle` (`1.03.01`, NDK), `lorie-app/build.gradle` (`versionCode 15`) |
-| Our layer | `lorie-app/shiroikuma.gradle`, `lorie-app/shiroikuma-proguard.pro`, `gradle.properties` (fork block), `CLAUDE.md`, `.claude/skills/` |
+| Our layer | `lorie-app/shiroikuma.gradle`, `lorie-app/shiroikuma-proguard.pro`, `gradle.properties` (fork block), `CHANGELOG-shiroikuma.md`, `CLAUDE.md` |
 
 ## Hard rules
 
 - **Never rename `applicationId`, the namespaces, or `sharedUserId`.** `com.termux.x11` is baked into
   the `termux-x11` CLI, the loader and Termux's own package tooling; renaming would mean hosting a
   package repo forever.
-- **Never commit/push unprompted.** Build, deliver, and stop; 白い熊 tests. Commit + push only on
-  their explicit **"Push"** — that means commit, then `git push --force-with-lease origin custom`
-  (`master` fast-forwards with a plain push).
 - **The same keystore as the rest of the com.termux family** — `shiroikuma-emacs-termux.jks`. A
   shared UID demands one certificate across Termux, Termux:API, Termux:X11, Termux:GUI and Emacs;
   changing it later means uninstall + restore for everything.
-- **Deliver the `.deb` with the APK, every time**, and tell 白い熊 to `dpkg -i` it in Termux and
-  `apt-mark hold termux-x11-nightly` — upstream's package refuses our signature.
 - `keystore.properties`, `local.properties` and `*.jks` are gitignored — never commit them
   (upstream's tracked `lorie-app/testkey_untrusted.jks` is exempted from the rule and stays as is).
 - **Always run `adb`, `scp` and `git status`/`git diff` with `dangerouslyDisableSandbox: true`**
   (the sandbox blocks adb's server socket and invents phantom untracked files at the repo root).
 - **After ANY functional change, build and deliver automatically** — the global `/after-build`
-  standing authorization; never wait for "build it". Every build bumps `BUILD_NUMBER`; never
-  overwrite or delete an older APK or `.deb`, in `~/tmp/` or on the phone.
-- On new upstream commits, run the **`upstream-new-version`** skill — it presents the proceed-gated
-  changes table **before** any rebasing, then fast-forwards `master`, rebases `custom`, updates the
-  submodules, and builds the next `+NNN` (no `BUILD_NUMBER` reset).
-- **Rebase grep guard:** after every rebase, `grep -rn "Termux:X11\|termux/termux-x11" lorie/src/main/res/values/strings.xml lorie/src/main/java shell-loader/build.gradle shell-loader/src/main/c/loader.cpp README.md` must show only what Phase 3 deliberately left — every reintroduced brand string or link gets re-de-branded. The expected leftovers (2026-12-08): `CmdEntryPoint.java` (a code comment); in `loader.cpp` the `LOG_TAG` (a logcat tag), three code comments, and the `headless` / `tooOld` refusal messages (unreachable on any device the app runs on); `README.md` below the fork header (upstream's body, never rewritten). Any hit in `strings.xml`, `AndroidManifest.xml`, a `MainActivity.java` string literal, or `loader.cpp`'s `packageNotInstalled` / `signatureMismatch` is a regression.
+  standing authorization; never wait for "build it". Never overwrite or delete an older APK or
+  `.deb`, in `~/tmp/` or on the phone.
+- **Rebase grep guard:** after every rebase, `grep -rn "Termux:X11\|termux/termux-x11" lorie/src/main/res/values/strings.xml lorie/src/main/java shell-loader/src/main/c/loader.cpp README.md` must show only what Phase 3 deliberately left — every reintroduced brand string or link gets re-de-branded. The expected leftovers (2026-12-08): `CmdEntryPoint.java` (a code comment); in `loader.cpp` the `LOG_TAG` (a logcat tag), three code comments, and the `headless` / `tooOld` refusal messages (unreachable on any device the app runs on); `README.md` below the fork header (upstream's body, never rewritten). Any hit in `strings.xml`, `AndroidManifest.xml`, a `MainActivity.java` string literal, or `loader.cpp`'s `packageNotInstalled` / `signatureMismatch` is a regression.
 - **Never edit upstream's version literals** (`lorie/version.gradle`, `lorie-app/build.gradle`) or
   `shell-loader/build.gradle` — the fork reads them; `shiroikuma.gradle` is where our build lives.
 
