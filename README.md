@@ -10,7 +10,7 @@ A fork of [Termux:X11](https://github.com/termux/termux-x11) (`termux/termux-x11
 
 Installs **over** the stock Termux:X11 (app id `com.termux.x11` kept so the Termux package ecosystem keeps working); the whole family — Termux, Termux API, Termux X11, Termux GUI and 白い熊 GNU Emacs — shares Android UID `com.termux` and is signed with one key, so every member must come from these forks.
 
-**📥 Latest release: [`1.03.01+2026-11-23.00-59.g24ce2076+009`](https://github.com/ShiroiKuma0/shiroikuma-termux-x11/releases/latest)** — [all releases & downloads »](https://github.com/ShiroiKuma0/shiroikuma-termux-x11/releases) · [changelog »](CHANGELOG.md)
+**📥 Latest release: [`1.03.01+2026-12-07.21-47.gaaccb557+010`](https://github.com/ShiroiKuma0/shiroikuma-termux-x11/releases/latest)** — [all releases & downloads »](https://github.com/ShiroiKuma0/shiroikuma-termux-x11/releases) · [changelog »](CHANGELOG.md)
 
 </div>
 
@@ -18,7 +18,7 @@ Installs **over** the stock Termux:X11 (app id `com.termux.x11` kept so the Term
 
 ## 🪟 An X window that never throttles Termux
 
-Upstream's nightly ships both of its flavours as debug builds, `standalone` first; this fork builds and ships **only the `sharedUid` flavour, as a signed release build**: `sharedUserId="com.termux"` and `android:process="com.termux"` on every component, so the X server activity, the preferences screen and every broadcast receiver run *inside Termux's process*. The practical difference is the one you feel every day — when the X window is in front, Android sees **Termux itself** as the foreground app, and your shell, your compiler and your X clients never fall into the background cpuset while you look at their output. Because the entire `com.termux` family is signed with one key, the shared UID matches Termux's by construction.
+Upstream's nightly ships both of its flavours as debug builds, `default` first; this fork builds and ships **only the `sharedUid` flavour, as a signed release build**: `sharedUserId="com.termux"` and `android:process="com.termux"` on every component, so the X server activity, the preferences screen and every broadcast receiver run *inside Termux's process*. The practical difference is the one you feel every day — when the X window is in front, Android sees **Termux itself** as the foreground app, and your shell, your compiler and your X clients never fall into the background cpuset while you look at their output. Because the entire `com.termux` family is signed with one key, the shared UID matches Termux's by construction.
 
 ---
 
@@ -54,7 +54,7 @@ The fork implements the sister-app **backup-automation contract v2**, so one 自
 
 ## 📀 The matching companion package
 
-The `termux-x11` command in the Termux prefix is a loader that verifies the **signing certificate** of the installed app before it will load it. The stock `termux-x11-nightly` package from `packages.termux.dev` is built against upstream's test key and prints *“Signature verification of target application com.termux.x11 failed”* with this app. Every release therefore ships **two artefacts at one version**: the signed `…_sharedUid.apk` and a `…_termux-x11-nightly.deb` whose loader carries the family certificate. Its internal Debian version stays upstream's `1.03.01-0`, so it replaces the stock package in place — see *Installing* below.
+The `termux-x11` command in the Termux prefix is a loader — a small native program since upstream `aaccb557` — that verifies the **signing certificate** of the installed app before it will start the X server from it. The stock `termux-x11-nightly` package from `packages.termux.dev` is built against upstream's test key and prints *“Signature verification of target application com.termux.x11 failed”* with this app. Every release therefore ships **two artefacts at one version**: the signed `…_sharedUid.apk` and a `…_termux-x11-nightly.deb` whose loader carries the family certificate. The package holds the loader for all four ABIs, and its post-install script keeps the one that fits the device. Its internal Debian version stays upstream's `1.03.01-0`, so it replaces the stock package in place — see *Installing* below.
 
 ---
 
@@ -85,7 +85,7 @@ Five apps share Android UID `com.termux` — [shiroikuma-termux](https://github.
 ## 🔢 A version that names the upstream commit
 
 Termux:X11 has no releases — its `nightly` tag moves with every `master` commit while the literal `1.03.01` stands still for months. This fork rebases `custom` onto every upstream commit and pins the base in the version:
-`<upstream version>+<upstream base date>.<HH-MM>.g<sha8>+<NNN>`, e.g. `1.03.01+2026-11-23.00-59.g24ce2076+009` — upstream `24ce2076` committed 2026-11-23 00:59 UTC, our ninth build overall, the second on that base. `versionCode` = upstream code × 10000 + N, and the build counter runs monotonically across syncs so an update is never a downgrade.
+`<upstream version>+<upstream base date>.<HH-MM>.g<sha8>+<NNN>`, e.g. `1.03.01+2026-12-07.21-47.gaaccb557+010` — upstream `aaccb557` committed 2026-12-07 21:47 UTC, our tenth build overall, the first on that base. `versionCode` = upstream code × 10000 + N, and the build counter runs monotonically across syncs so an update is never a downgrade.
 
 ---
 
@@ -123,7 +123,7 @@ git submodule update --init --recursive     # after every checkout that moves a 
 
 Toolchain: JDK **21** (the default `java` may be older — Gradle 9.x refuses it), the Android SDK with `compileSdk 34`, NDK **`29.0.14206865`** exactly (`termuxX11NdkVersion` in `lorie/version.gradle`), CMake ≥ 3.22, `python3`, `bison` and `patch` on `PATH`. Gradle reads the SDK path from a gitignored `local.properties` (`sdk.dir=/path/to/android-sdk`).
 
-Signing: copy `keystore.properties_sample` to `keystore.properties` (gitignored, repo root) and fill in the keystore that signs the whole `com.termux` family — `buildFork` refuses to run without it, because an unsigned APK would neither install over the signed one nor pass the loader's certificate check. The script wires that keystore to **both** `signingConfigs.release` and `signingConfigs.debug`; the latter is what `shell-loader/build.gradle` computes the loader's `BuildConfig.SIGNATURE` from.
+Signing: copy `keystore.properties_sample` to `keystore.properties` (gitignored, repo root) and fill in the keystore that signs the whole `com.termux` family — `buildFork` refuses to run without it, because an unsigned APK would neither install over the signed one nor pass the loader's certificate check. The script wires that keystore to **both** `signingConfigs.release` and `signingConfigs.debug`; the latter is the keystore `shell-loader/build.gradle` hands the native loader, which embeds its certificate at compile time. That loader reads the JKS format only; when the keystore is PKCS12, the fork's script copies the public certificate into a certificate-only JKS file under `lorie-app/build/` and passes that instead — the keystore itself is never converted.
 
 ```sh
 # Signed sharedUid release APK + companion .deb → ~/tmp, then BUILD_NUMBER is bumped (the shippable build)
