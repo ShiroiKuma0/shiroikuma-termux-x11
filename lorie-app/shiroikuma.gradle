@@ -11,7 +11,7 @@
 // lorie/build.gradle calls `evaluationDependsOn` on every other subproject, and `:lorie` is the
 // first subproject Gradle configures (alphabetical), so `:lorie-app` — this script included — is
 // fully evaluated BEFORE `:shell-loader` reads `project(':lorie-app').android.signingConfigs.debug`
-// to compute the loader's BuildConfig.SIGNATURE.
+// for the keystore whose certificate the native loader embeds.
 
 // --- per-build counter (gradle.properties) -------------------------------------------------------
 // N = BUILD_NUMBER, bumped by `buildFork` after every successful build. It runs MONOTONICALLY and
@@ -93,21 +93,14 @@ android.defaultConfig.versionName = forkVersionName
 android.defaultConfig.versionCode = forkVersionCode
 
 // --- BuildConfig overrides in the sibling modules (their build files stay byte-identical) --------
-// Two upstream build files bake user-visible strings into a BuildConfig, and both are on the
-// never-edit list (CLAUDE.md → Hard rules):
-//  * lorie/build.gradle sets :lorie's BuildConfig.VERSION_NAME — the "version" row of the
-//    preferences screen — to upstream's computed "1.03.01-<sha>-<dd.MM.yy>"; the fork shows its own
-//    versionName there instead.
-//  * shell-loader/build.gradle bakes the `termux-x11` CLI's "application is not found" and
-//    "signature mismatch" messages, naming Termux:X11 and upstream's releases page; the fork's loader
-//    names 白い熊 Termux X11 and our releases page.
+// lorie/build.gradle sets :lorie's BuildConfig.VERSION_NAME — the "version" row of the preferences
+// screen — to upstream's computed "1.03.01-<sha>-<dd.MM.yy>"; the fork shows its own versionName
+// there instead, and that file is on the never-edit list (CLAUDE.md → Hard rules).
 // AGP's variant API runs these callbacks at variant creation, after the DSL values are seeded, and a
 // `put` of an existing key replaces it — independent of which project Gradle evaluated first
-// (`withPlugin` fires at once if the plugin is already applied, otherwise when it is). Everything
-// else in those files, the loader's SIGNATURE constant included, is untouched.
-def forkAppName = '白い熊 Termux X11'
-def forkReleasesUrl = 'https://github.com/ShiroiKuma0/shiroikuma-termux-x11/releases'
-def forkApplicationId = android.defaultConfig.applicationId
+// (`withPlugin` fires at once if the plugin is already applied, otherwise when it is).
+// (The loader's messages were BuildConfig fields of :shell-loader until upstream aaccb557 made the
+// loader native; they are literals in shell-loader/src/main/c/loader.cpp now, edited there.)
 def forkOverrideBuildConfig = { String projectPath, Map<String, String> fields ->
     def target = project(projectPath)
     ['com.android.application', 'com.android.library'].each { pluginId ->
@@ -127,29 +120,23 @@ def forkOverrideBuildConfig = { String projectPath, Map<String, String> fields -
 forkOverrideBuildConfig(':lorie', [
         VERSION_NAME: '"' + forkVersionName + '"',
 ])
-forkOverrideBuildConfig(':shell-loader', [
-        packageNotInstalledErrorText:
-                '"' + forkAppName + ' application is not found.\\n" +\n' +
-                '"You should choose latest release here: \\n ' + forkReleasesUrl + '\\n" +\n' +
-                '"After this you should download \\"shiroikuma-termux-x11_<version>_sharedUid.apk\\" and install it.\\n"',
-        packageSignatureMismatchErrorText:
-                '"Signature verification of target application ' + forkApplicationId + ' failed.\\n' +
-                'Please, reinstall both termux-x11 package and ' + forkAppName + ' application from the same source"',
-])
-
 // --- signing (gitignored keystore.properties; see the build-apk skill) ---------------------------
 // The ONE keystore of the whole com.termux shared-UID family
 // (~/.android-keystores/shiroikuma-emacs-termux.jks, alias "Emacs keystore") signs everything here:
 //
 //  * `release` — created from keystore.properties and wired to buildTypes.release, which upstream
 //    leaves unsigned (they ship the debug build).
-//  * `debug`   — upstream's testkey_untrusted.jks is REPLACED by the same keystore. This is the
-//    load-bearing part: shell-loader/build.gradle computes the loader's BuildConfig.SIGNATURE (the
-//    certificate hash the `termux-x11` CLI checks against the installed app before it will load it)
-//    from `project(':lorie-app').android.signingConfigs.debug`. Re-pointing that config, instead of
-//    editing shell-loader/build.gradle to read `.release`, keeps upstream's file byte-identical, and
-//    makes every APK this tree can produce — debug or release, either flavour — carry the one
-//    certificate the companion package's loader expects.
+//  * `debug`   — upstream's testkey_untrusted.jks is REPLACED by the same keystore, so every APK
+//    this tree can produce — debug or release, either flavour — carries the one certificate.
+//  * the loader's certificate — the native `termux-x11` loader (shell-loader/src/main/c/loader.cpp)
+//    embeds, at compile time, the certificate of the FIRST entry of a JKS-format keystore and
+//    refuses an installed app signed with another one. shell-loader/build.gradle hands it
+//    `signingConfigs.debug.storeFile` as -DKEYSTORE; the family keystore is PKCS12, which that
+//    parser rejects ("KEYSTORE is not a JKS keystore"). So the public certificate of our alias is
+//    copied into a certificate-only JKS file under lorie-app/build/ (no private key in it, the
+//    family keystore untouched) and passed to :shell-loader as a second -DKEYSTORE, which wins —
+//    CMake takes the last definition of a cache variable. shell-loader/build.gradle stays
+//    byte-identical.
 //
 // Absent keystore.properties nothing is touched: the debug build keeps upstream's test key, the
 // release build stays unsigned like upstream's (`assembleSharedUidRelease` still works for a
@@ -176,6 +163,35 @@ if (forkKeystorePropertiesFile.exists()) {
         keyPassword = forkKeyPassword
     }
     android.buildTypes.release.signingConfig = android.signingConfigs.release
+
+    // The certificate-only JKS file for the native loader (see above). Rewritten only when it is
+    // missing or holds another certificate, so an unchanged tree does not recompile the loader.
+    def forkLoaderKeystore = layout.buildDirectory.file('shiroikuma/loader-certificate.jks').get().asFile
+    def forkCertificate = java.security.KeyStore.getInstance(forkStoreFile, forkStorePassword.toCharArray())
+            .getCertificate(forkKeyAlias)
+    if (forkCertificate == null)
+        throw new GradleException("keystore.properties: no certificate under the alias '${forkKeyAlias}'")
+    def forkLoaderPassword = 'public'.toCharArray()   // a JKS file needs one; it guards nothing secret
+    def forkLoaderCurrent = null
+    if (forkLoaderKeystore.exists()) {
+        try {
+            forkLoaderCurrent = java.security.KeyStore.getInstance(forkLoaderKeystore, forkLoaderPassword).getCertificate('loader')
+        } catch (Exception ignored) {}
+    }
+    if (forkCertificate != forkLoaderCurrent) {
+        def jks = java.security.KeyStore.getInstance('JKS')
+        jks.load(null, null)
+        jks.setCertificateEntry('loader', forkCertificate)
+        forkLoaderKeystore.parentFile.mkdirs()
+        forkLoaderKeystore.withOutputStream { jks.store(it, forkLoaderPassword) }
+    }
+    def forkShellLoader = project(':shell-loader')
+    forkShellLoader.pluginManager.withPlugin('com.android.library') {
+        def components = forkShellLoader.androidComponents
+        components.onVariants(components.selector().all()) { variant ->
+            variant.externalNativeBuild?.arguments?.add("-DKEYSTORE=${forkLoaderKeystore.absolutePath}".toString())
+        }
+    }
 }
 
 // --- :lorie dependencies of the fork's own code -------------------------------------------------

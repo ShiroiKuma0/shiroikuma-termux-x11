@@ -59,7 +59,7 @@ fails CMake configuration with a "does not contain a CMakeLists.txt"-class error
    - Before anything compiles, the task graph refuses to run if `keystore.properties` is missing
      (an unsigned APK would neither install over the signed one nor pass the loader's check) or if
      the versionCode would not exceed `LAST_BUILT_VERSION_CODE`.
-   - **Only the `sharedUid` flavour is built.** Never ship `standalone`, and never `assembleDebug`
+   - **Only the `sharedUid` flavour is built.** Never ship `default` (upstream's other flavour, `standalone` until 2026-12), and never `assembleDebug`
      for delivery — the debug build is upstream's shipping shape, not ours.
    - A cold build compiles the X server for four ABIs: on this 24-core machine a fresh `.cxx` took
      about 35 s (2026-09-13), but on a busy or slower box it is tens of minutes — run it with
@@ -95,8 +95,10 @@ alias `Emacs keystore` (PKCS12 / RSA-2048, valid to 2296 — GNU Emacs's public 
 **one** key of the whole `com.termux` shared-UID family: Termux, Termux:API, Termux:X11, Termux:GUI,
 Emacs). The password is recorded in `~/〇/[666] 私資料/[666][27] 暗号/android-keystores.org` and the
 key is backed up to that directory's `android-keystores/`. The script wires the keystore to **both**
-`signingConfigs.release` (what signs the APK) and `signingConfigs.debug` (what
-`shell-loader/build.gradle` computes the loader's `BuildConfig.SIGNATURE` from) — see CLAUDE.md →
+`signingConfigs.release` (what signs the APK) and `signingConfigs.debug` (the keystore
+`shell-loader/build.gradle` hands the native loader, which embeds its certificate; because the
+loader reads JKS only and this keystore is PKCS12, the script also derives a certificate-only JKS
+file and passes that as the overriding `-DKEYSTORE`) — see CLAUDE.md →
 "Signing — why the debug config is ours too". If `keystore.properties` is missing, `buildFork`
 refuses to run; restore the file rather than working around it.
 
@@ -106,8 +108,8 @@ Verify a build when in doubt:
 # → 50b47e8f09b8781fccc998df3fc5c02de0dd9670a3d37e6cacba9f4e76319604
 ~/android-sdk/build-tools/36.0.0/aapt dump badging <apk> | head -1
 # → package: name='com.termux.x11' versionCode='15000N' versionName='1.03.01+…+NNN'
-grep SIGNATURE shell-loader/build/generated/source/buildConfig/release/com/termux/x11/shell_loader/BuildConfig.java
-# → the Java Arrays.hashCode of that certificate's DER (-553873970 for the family key)
+keytool -list -keystore lorie-app/build/shiroikuma/loader-certificate.jks -storepass public | grep SHA-256
+# → the same fingerprint: the certificate the native loader embeds
 ```
 
 ## Versioning (how the numbers are formed)
