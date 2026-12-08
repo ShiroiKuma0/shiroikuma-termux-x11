@@ -14,13 +14,16 @@
 // for the keystore whose certificate the native loader embeds.
 
 // --- per-build counter (gradle.properties) -------------------------------------------------------
-// N = BUILD_NUMBER, bumped by `buildFork` after every successful build. It runs MONOTONICALLY and
-// is never reset merely because a sync moved the `.g<sha>` pin — an installer compares versionCode
-// alone, and upstream's `versionCode 15` stands still for months on master. Zero-padded to three
-// digits in the NAME only (so +002 sorts before +010); versionCode keeps the plain integer.
-def forkBuildNumber = (project.findProperty('BUILD_NUMBER') ?: '1').toString().trim().toInteger()
+// N = BUILD_NUMBER, the build counter within one upstream base: raised by `buildFork` after every
+// successful build, and set back to 0 (+000) by the sync that moves the `.g<sha>` pin. Zero-padded
+// to three digits in the name. The version code is NOT derived from it: FORK_VERSION_CODE is a
+// plain number of its own, raised by one with every build and never reset (global fork rules §3).
+def forkBuildNumber = (project.findProperty('BUILD_NUMBER') ?: '0').toString().trim().toInteger()
 def forkPaddedBuildNumber = String.format('%03d', forkBuildNumber)
-def forkLastBuiltVersionCode = (project.findProperty('LAST_BUILT_VERSION_CODE') ?: '0').toString().trim().toInteger()
+def forkVersionCodeProperty = project.findProperty('FORK_VERSION_CODE')
+if (forkVersionCodeProperty == null)
+    throw new GradleException('shiroikuma fork: FORK_VERSION_CODE is missing from gradle.properties')
+def forkVersionCode = forkVersionCodeProperty.toString().trim().toInteger()
 
 // --- upstream-base pin (see the global git-versioning skill) -------------------------------------
 // `custom` is rebased onto every upstream commit (Upstream tracking: git), so upstream's version
@@ -80,15 +83,13 @@ if (upstreamBaseSha.length() == 8) {
 // stays byte-identical, so a rebase carries a new upstream literal in by itself.
 //   versionName = "<literal>+<base date>.<HH-MM>.g<sha8>+<BUILD_NUMBER padded to 3>"
 //                                 e.g. 1.03.01+2026-09-10.23-47.g53f84373+001
-//   versionCode = <upstream code> * 10000 + BUILD_NUMBER               e.g. 15 * 10000 + 1 = 150001
+//   versionCode = FORK_VERSION_CODE from gradle.properties (upstream's `versionCode 15` is not used)
 def forkVersionGradle = rootProject.file('lorie/version.gradle')
 def forkUpstreamVersionMatch = (forkVersionGradle.text =~ /version = "([^"]+)"/)
 if (!forkUpstreamVersionMatch.find())
     throw new GradleException("shiroikuma fork: no `version = \"…\"` literal found in ${forkVersionGradle}")
 def upstreamVersionName = forkUpstreamVersionMatch.group(1)
-def upstreamVersionCode = android.defaultConfig.versionCode
 def forkVersionName = "${upstreamVersionName}${upstreamPin}+${forkPaddedBuildNumber}".toString()
-def forkVersionCode = upstreamVersionCode * 10000 + forkBuildNumber
 android.defaultConfig.versionName = forkVersionName
 android.defaultConfig.versionCode = forkVersionCode
 
@@ -235,7 +236,7 @@ android.buildTypes.getByName('release') {
 // Build the signed sharedUid release APK AND the companion package (the .deb that puts the
 // `termux-x11` CLI + loader into the Termux prefix; its loader only accepts our certificate, so the
 // two ship together), copy both to ~/tmp under the house filenames — the same version string on
-// each — then bump BUILD_NUMBER and record the code we just shipped. Every guard runs BEFORE the
+// each — then raise BUILD_NUMBER and FORK_VERSION_CODE by one. Every guard runs BEFORE the
 // (long, four-ABI) native build, from the task graph, not from doFirst.
 def forkApkName = "shiroikuma-termux-x11_${forkVersionName}_sharedUid.apk".toString()
 def forkDebName = "shiroikuma-termux-x11_${forkVersionName}_termux-x11-nightly.deb".toString()
@@ -246,7 +247,7 @@ def forkUserHome = System.getProperty('user.home')
 
 def buildForkTask = tasks.register('buildFork') {
     group = 'build'
-    description = 'Build the signed sharedUid release APK + the companion .deb, copy both to ~/tmp, and bump BUILD_NUMBER.'
+    description = 'Build the signed sharedUid release APK + the companion .deb, copy both to ~/tmp, and raise BUILD_NUMBER and FORK_VERSION_CODE.'
     dependsOn checkJapanese, 'assembleSharedUidRelease', ':shell-loader:buildCompanionPackage'
 
     doLast {
@@ -261,8 +262,12 @@ def buildForkTask = tasks.register('buildFork') {
         def targetDir = new File(forkUserHome, 'tmp')
         targetDir.mkdirs()
         def apkTarget = new File(targetDir, forkApkName)
-        apkTarget.bytes = apk.bytes
         def debTarget = new File(targetDir, forkDebName)
+        // Never overwrite an older build (checked again here in case one appeared during the build).
+        [apkTarget, debTarget].each { t ->
+            if (t.exists()) throw new GradleException("${t} already exists — buildFork never overwrites a build. Raise BUILD_NUMBER.")
+        }
+        apkTarget.bytes = apk.bytes
         debTarget.bytes = deb.bytes
         println("[1;36m>>> ${apkTarget.absolutePath}[0m")
         println("[1;36m>>> ${debTarget.absolutePath}[0m")
@@ -270,9 +275,9 @@ def buildForkTask = tasks.register('buildFork') {
 
         def text = forkPropsFile.text
         text = text.replaceFirst(/(?m)^BUILD_NUMBER=\d+$/, "BUILD_NUMBER=${forkBuildNumber + 1}")
-        text = text.replaceFirst(/(?m)^LAST_BUILT_VERSION_CODE=\d+$/, "LAST_BUILT_VERSION_CODE=${forkVersionCode}")
+        text = text.replaceFirst(/(?m)^FORK_VERSION_CODE=\d+$/, "FORK_VERSION_CODE=${forkVersionCode + 1}")
         forkPropsFile.text = text
-        println("[1;36m>>> BUILD_NUMBER bumped to ${forkBuildNumber + 1}[0m")
+        println("[1;36m>>> BUILD_NUMBER raised to ${forkBuildNumber + 1}, FORK_VERSION_CODE to ${forkVersionCode + 1}[0m")
     }
 }
 
@@ -289,14 +294,14 @@ gradle.taskGraph.whenReady { graph ->
                         "shiroikuma-emacs-termux.jks credentials (see CLAUDE.md → Signing).")
     }
 
-    // `master` tracks bleeding upstream/master, whose versionCode stands still between releases —
-    // so BUILD_NUMBER never resets. This guard turns the one way that could still go backwards (a
-    // hand-edited counter) into a build failure rather than a silent downgrade the installer would
-    // refuse.
-    if (forkVersionCode <= forkLastBuiltVersionCode) {
-        throw new GradleException(
-                "versionCode $forkVersionCode would not exceed the highest already built " +
-                        "($forkLastBuiltVersionCode). Raise BUILD_NUMBER past the last built tail.")
+    // A build never overwrites an older one: refuse before the native build if either name is taken.
+    def tmpDir = new File(forkUserHome, 'tmp')
+    [forkApkName, forkDebName].each { n ->
+        def t = new File(tmpDir, n)
+        if (t.exists()) {
+            throw new GradleException(
+                    "${t} already exists — buildFork never overwrites a build. Raise BUILD_NUMBER.")
+        }
     }
 }
 
