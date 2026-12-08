@@ -17,6 +17,27 @@ number of its own that rises by one with every build. Signed builds live on the
 
 ---
 
+## 1.03.01+2026-12-08.13-01.g4caafe89+000 — 2026-12-09
+
+### 白い熊 Termux X11
+
+**An upstream sync, with one new loader message named for the fork.** It installs over `1.03.01+2026-12-08.07-49.gaa6ae9b6+000` as an ordinary update (version code `150013` after `150012`).
+
+- **Synced onto upstream [`4caafe89`](https://github.com/termux/termux-x11/commit/4caafe8) (2026-12-08).** The build counter starts again at `+000` on the new base; the version code goes on rising.
+- **The loader's new "lookup did not finish" message names 白い熊 Termux X11**, like its other two messages of ours. Upstream inserted it between them in `loader.cpp`, the one conflict of the rebase; ours were kept and the new one taken.
+
+### The two artefacts
+
+- `shiroikuma-termux-x11_1.03.01+2026-12-08.13-01.g4caafe89+000_sharedUid.apk` — the app (four ABIs, signed with the `com.termux` family key).
+- `shiroikuma-termux-x11_1.03.01+2026-12-08.13-01.g4caafe89+000_termux-x11-nightly.deb` — the companion package with the native loader that accepts this signature. **Install it together with the APK this time:** both changes of this release are in the loader. In Termux: `dpkg -i` it and keep it with `apt-mark hold termux-x11-nightly`.
+
+### Upstream Termux:X11 aa6ae9b6..4caafe89 (2 commits)
+
+- **The `termux-x11` command finds the app where the system refuses to run `pm`, as under proot** ([`81c471e`](https://github.com/termux/termux-x11/commit/81c471e)) — it falls back to asking PackageManager through `app_process`, with the loader preloaded in place of its Java main.
+- **The `termux-x11` command starts faster: it caches the APK path in `~/.cache/termux-x11.apk`** ([`4caafe8`](https://github.com/termux/termux-x11/commit/4caafe8)) — `pm` and `app_process` are skipped while the cached symlink leads to an APK under `/data/app` or `/mnt/expand`, so a reinstall refreshes it by itself. Lookups are serialised with `flock` and given up after 30 s without output, with a message of their own.
+
+---
+
 ## 1.03.01+2026-12-08.07-49.gaa6ae9b6+000 — 2026-12-08
 
 ### 白い熊 Termux X11
