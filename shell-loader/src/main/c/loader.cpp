@@ -30,12 +30,12 @@
 static int startAppProcess(int argc, char **argv, const char *apk);
 
 static const char packageNotInstalled[] =
-        "Termux:X11 application is not found.\n"
-        "You should choose latest release here: \n https://github.com/termux/termux-x11/releases/tag/nightly\n"
-        "After this you should download \"termux-x11-default-release.apk\" and install it.\n";
+        "白い熊 Termux X11 application is not found.\n" // shiroikuma fork: our name
+        "You should choose latest release here: \n https://github.com/ShiroiKuma0/shiroikuma-termux-x11/releases\n" // shiroikuma fork: our releases page
+        "After this you should download \"shiroikuma-termux-x11_<version>_sharedUid.apk\" and install it.\n"; // shiroikuma fork: our APK name
 static const char signatureMismatch[] =
         "Signature verification of target application " APPLICATION_ID " failed.\n"
-        "Please, reinstall both termux-x11 package and Termux:X11 application from the same source\n";
+        "Please, reinstall both termux-x11 package and 白い熊 Termux X11 application from the same source\n"; // shiroikuma fork: our name
 static const char headless[] =
         "Headless system detected. Termux:X11 requires standard Android to work,\n"
         "and depends on APKs and system properties.\n"
