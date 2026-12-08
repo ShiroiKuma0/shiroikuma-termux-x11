@@ -78,8 +78,10 @@ under `lorie/src/main/cpp/` follow upstream's gitlinks — we never carry a subm
    `lorie/src/main/cpp/patches/`), and anything touching files our patches own — **flag those rows**,
    they are the likely conflict sites: `lorie-app/build.gradle` (our one `apply from` line at the
    end), `gradle.properties`, `.gitignore`, `lorie/version.gradle` (read by regex — a changed shape
-   of the `def version = "…"` line breaks the pin), `shell-loader/build.gradle` (the SIGNATURE source
-   — must keep reading `signingConfigs.debug`), `shell-loader/companion-package.gradle` (the `.deb`
+   of the `def version = "…"` line breaks the pin), `shell-loader/build.gradle` (the loader's keystore
+   source — must keep passing `signingConfigs.debug.storeFile` as `-DKEYSTORE`, which our script
+   overrides with a certificate-only JKS file), `shell-loader/src/main/c/loader.cpp` (our two
+   terminal messages, and the JKS-only certificate parser), `shell-loader/companion-package.gradle` (the `.deb`
    name `buildFork` globs for), `lorie/src/main/res/values/strings.xml` (the `TERMUX_X11_APP_NAME`
    ENTITY), the launcher mipmaps, `MainActivity.java`'s help link, and the README. Also flag a
    `versionCode` or `targetSdkVersion` change in `lorie-app/build.gradle`.
@@ -125,7 +127,8 @@ under `lorie/src/main/cpp/` follow upstream's gitlinks — we never carry a subm
    | Fork hook | `apply from: 'shiroikuma.gradle'` is still the **last** line | `lorie-app/build.gradle` |
    | Fork script | version pin, `signingConfigs.debug` + `release` from `keystore.properties`, release R8 block, `buildFork` | `lorie-app/shiroikuma.gradle` |
    | Version literal shape | `def version = "…"` still matches the regex in `shiroikuma.gradle` | `lorie/version.gradle` |
-   | SIGNATURE source | still `project(':lorie-app').android.signingConfigs.debug` | `shell-loader/build.gradle` |
+   | Loader certificate | `-DKEYSTORE` still comes from `project(':lorie-app').android.signingConfigs.debug.storeFile`; our overriding `-DKEYSTORE` reaches CMake (the loader compiles — it fails on a PKCS12 file) | `shell-loader/build.gradle`, `lorie-app/shiroikuma.gradle` |
+   | Loader messages | `packageNotInstalled` and `signatureMismatch` name 白い熊 Termux X11 and our releases page | `shell-loader/src/main/c/loader.cpp` |
    | Companion name | `buildCompanionPackage` still emits `termux-x11-nightly-<ver>-all.deb` | `shell-loader/companion-package.gradle` |
    | Build tail | `BUILD_NUMBER` **unchanged**, `LAST_BUILT_VERSION_CODE` present | `gradle.properties` |
    | App label | `白い熊 Termux X11` via the `TERMUX_X11_APP_NAME` ENTITY (once Phase 3 has landed) | `lorie/src/main/res/values/strings.xml` |
@@ -136,7 +139,7 @@ under `lorie/src/main/cpp/` follow upstream's gitlinks — we never carry a subm
    Watch for **new upstream strings that reintroduce "Termux:X11" or upstream's links** — grep after
    the rebase and re-de-brand what Phase 3 owns:
    ```bash
-   grep -rn "Termux:X11\|termux/termux-x11" lorie/src/main/res/values/strings.xml lorie/src/main/java shell-loader/build.gradle README.md | head -40
+   grep -rn "Termux:X11\|termux/termux-x11" lorie/src/main/res/values/strings.xml lorie/src/main/java shell-loader/build.gradle shell-loader/src/main/c/loader.cpp README.md | head -40
    ```
    Sanity check the scripts still evaluate and the pin moved:
    `JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 ./gradlew -q help --console=plain | grep '>>>'`
