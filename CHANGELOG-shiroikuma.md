@@ -1,29 +1,52 @@
-# Changelog
+# Changelog — 白い熊 Termux X11
 
-This file carries the history of **白い熊 Termux X11**, 白い熊's fork of
-[Termux:X11](https://github.com/termux/termux-x11) — and, beneath it, upstream's own changelog the
-day they start shipping one. Termux:X11 keeps no `CHANGELOG.md` in its tree today (its history is the
-`nightly` release's "Based on <sha>" line and `git log`), so for now the fork's history is the whole
-file. Our block always stays at the very top, so an upstream file arriving later inserts below it and
-merges cleanly.
+The history of **白い熊 Termux X11**, 白い熊's fork of
+[Termux:X11](https://github.com/termux/termux-x11). Termux:X11 keeps no changelog of its own (its
+history is the `nightly` release's "Based on <sha>" line and `git log`), so each section here carries
+both: first our changes (`### 白い熊 Termux X11`), then what upstream brought since the previous
+base (`### Upstream Termux:X11 <old>..<new>`). Newest on top; only the first fork release lists
+everything the fork adds to stock.
 
-Entries are **per-release deltas** — only the first fork release lists everything the fork adds to
-stock. Each entry names the upstream commit the build sits on: the fork tracks upstream's `master`
-tip, not tags (Termux:X11 has no releases), and the version string pins that commit —
-`<upstream version>+<upstream base date>.<HH-MM>.g<sha8>+<NNN>`, with `versionCode` = upstream code
-× 10000 + N. Signed builds live on the
+The fork tracks upstream's `master` tip, not tags (Termux:X11 has no releases), and the version
+string pins the upstream commit the build sits on —
+`<upstream version>+<upstream base date>.<HH-MM>.g<sha8>+<NNN>`, NNN restarting at `000` on every
+new base. Up to `+010` the version code was upstream code × 10000 + N; from `+011` on it is a plain
+number of its own that rises by one with every build. Signed builds live on the
 [releases page](https://github.com/ShiroiKuma0/shiroikuma-termux-x11/releases); each release carries
 **two artefacts at one version** — the `sharedUid` APK and the companion `termux-x11-nightly` `.deb`.
 
 ---
 
-## 白い熊 Termux X11 `1.03.01+2026-12-07.21-47.gaaccb557+010` — 2026-12-08
+## Unreleased
+
+### 白い熊 Termux X11
+
+- The version code is a plain number of its own (`FORK_VERSION_CODE`, from `150011`), raised by one with every build; the build counter restarts at `+000` on every new upstream base; `buildFork` refuses to overwrite a build already in `~/tmp`.
+- This changelog is now `CHANGELOG-shiroikuma.md`.
+
+## 1.03.01+2026-12-07.21-47.gaaccb557+010 — 2026-12-08
+
+### 白い熊 Termux X11
 
 **Upstream sync.** Built on upstream `termux/termux-x11`, branch `master`, commit [`aaccb557`](https://github.com/termux/termux-x11/commit/aaccb557) (2026-12-07 21:47 UTC — *fix(shell-loader): keep the am broadcast arguments out of the loader binary*), upstream version literal `1.03.01`, `versionCode 15` (`versionCode 150010`). 21 upstream commits since `+009`; the large one replaces the Java loader behind the `termux-x11` command with a native program.
 
 **Install both artefacts of this release together.** The new app and the new `termux-x11` command are made for each other; the companion package of an earlier release belongs to the earlier app.
 
-### Upstream since `24ce2076`
+#### The fork's own layer
+
+No fork feature changed in this release; every customization was re-verified after the rebase. Two things had to follow the new loader:
+
+- **The loader's certificate.** Upstream's loader reads the certificate out of a JKS-format keystore at compile time, and the keystore of the `com.termux` family is PKCS12. The fork's Gradle script now copies the public certificate into a certificate-only JKS file under `lorie-app/build/` and hands that to the loader build. The family keystore is not converted or modified, no private key is copied, and upstream's `shell-loader/build.gradle` stays byte-identical. The loader of this release embeds certificate `50b47e8f…76319604`, the one that signs the APK.
+- **The loader's two messages.** "Application is not found" and "Signature verification … failed" used to be build constants the fork overrode from its own script; they are literals in `shell-loader/src/main/c/loader.cpp` now, so the fork's name and releases page are written there — three marked lines — and the override is removed.
+
+#### The two artefacts
+
+- **`shiroikuma-termux-x11_1.03.01+2026-12-07.21-47.gaaccb557+010_sharedUid.apk`** — the signed release build of the `sharedUid` flavour, one APK for all four ABIs, `versionCode 150010`; it upgrades an installed 白い熊 Termux X11 in place.
+- **`shiroikuma-termux-x11_1.03.01+2026-12-07.21-47.gaaccb557+010_termux-x11-nightly.deb`** — the companion package: the native `termux-x11` command, built against this fork's certificate. Install it in Termux with `dpkg -i` and keep it with `apt-mark hold termux-x11-nightly`; the stock package refuses this app.
+
+---
+
+### Upstream Termux:X11 24ce2076..aaccb557
 
 - **The `termux-x11` command is a native program.** The Java loader, its `loader.apk` and the two wrapper scripts are gone. The new loader checks the installed app's signing certificate and starts the X server through `lorieMain()` in the app's own `libXlorie`, with no Java VM to spin up in the usual case; `app_process` remains the fallback for an app without that entry.
 - **`termux-x11-preference` is the same program under a second name**, and it no longer hangs when the app's activity is not running.
@@ -39,27 +62,15 @@ tip, not tags (Termux:X11 has no releases), and the version string pins that com
 - Internal: renderer-only state moved out of the memory shared with the activity (the shared state now has one layout in 32- and 64-bit processes); X-server-only and activity-only sources split into their own directories.
 - Build: upstream's other flavour is renamed from `standalone` to `default` and its APKs are named by flavour instead of "universal"; a top-level `CMakeLists.txt` builds the loader without Gradle; Gradle wrapper 9.9.3, Kotlin stdlib 2.5.0.
 
-### The fork's own layer
+## 1.03.01+2026-11-23.00-59.g24ce2076+009 — 2026-11-29
 
-No fork feature changed in this release; every customization was re-verified after the rebase. Two things had to follow the new loader:
-
-- **The loader's certificate.** Upstream's loader reads the certificate out of a JKS-format keystore at compile time, and the keystore of the `com.termux` family is PKCS12. The fork's Gradle script now copies the public certificate into a certificate-only JKS file under `lorie-app/build/` and hands that to the loader build. The family keystore is not converted or modified, no private key is copied, and upstream's `shell-loader/build.gradle` stays byte-identical. The loader of this release embeds certificate `50b47e8f…76319604`, the one that signs the APK.
-- **The loader's two messages.** "Application is not found" and "Signature verification … failed" used to be build constants the fork overrode from its own script; they are literals in `shell-loader/src/main/c/loader.cpp` now, so the fork's name and releases page are written there — three marked lines — and the override is removed.
-
-### The two artefacts
-
-- **`shiroikuma-termux-x11_1.03.01+2026-12-07.21-47.gaaccb557+010_sharedUid.apk`** — the signed release build of the `sharedUid` flavour, one APK for all four ABIs, `versionCode 150010`; it upgrades an installed 白い熊 Termux X11 in place.
-- **`shiroikuma-termux-x11_1.03.01+2026-12-07.21-47.gaaccb557+010_termux-x11-nightly.deb`** — the companion package: the native `termux-x11` command, built against this fork's certificate. Install it in Termux with `dpkg -i` and keep it with `apt-mark hold termux-x11-nightly`; the stock package refuses this app.
-
----
-
-## 白い熊 Termux X11 `1.03.01+2026-11-23.00-59.g24ce2076+009` — 2026-11-29
+### 白い熊 Termux X11
 
 Built on the same upstream commit as `+008`: `termux/termux-x11`, branch `master`, commit [`24ce2076`](https://github.com/termux/termux-x11/commit/24ce2076) (2026-11-23 00:59 UTC), upstream version literal `1.03.01`, `versionCode 15` (`versionCode 150009`). Nothing changed upstream; this release is the fork's own work: **the black-yellow theme on every surface with every colour settable, an app language of its own, and a Japanese translation of the whole app.**
 
 The new screens are compared in the code against the theme's checklist; they have not yet been checked on a device.
 
-### Black-yellow, everywhere — and every colour settable
+#### Black-yellow, everywhere — and every colour settable
 
 - **Upstream's screens are repainted at run time, never edited.** The fork is rebased onto every upstream commit, so upstream's layouts, styles and code keep the colours upstream wrote; `ShiroikumaSkin` paints them from the fork's colour roles after they are drawn up, and does work only when a role or the painted tree changed.
 - **69 colour roles, one table** (`ShiroikumaTheme`), each a swatch row on the UI page in the section of its item: Not-connected screen, Buttons, Preferences screen, Dialogs, Switches and marks, Extra keys and overlays, Toasts, Bars, This page. A tap opens the colour picker and the page follows live; a long-press puts that one colour back to its default; **Reset all colours** is in Maintenance. The defaults are black and `#FFFF00`. The roles live in the page's own preferences file, so they travel in the Export / Import `.zip`.
@@ -70,7 +81,7 @@ The new screens are compared in the code against the theme's checklist; they hav
 - **The extra-keys bar stays a key grid** — keys are keys, not pills — with four colours of its own (key ground and label, pressed ground, active label); its text-input page and the mouse buttons drawn over the X picture have roles too.
 - Not themed: what the X clients draw (the picture and its cursor), and the notification, which the system draws.
 
-### The 白い熊 Termux X11 UI page, rebuilt
+#### The 白い熊 Termux X11 UI page, rebuilt
 
 - **"App settings"** — a thick pill at the top that opens upstream's Preferences screen.
 - **A chip index**: one small outlined chip per section, each with the section's icon and exactly as wide as its content. A tap unfolds the section and scrolls to it; a long-press drags the chip, the chips reorder under the finger, and the sections follow.
@@ -78,13 +89,13 @@ The new screens are compared in the code against the theme's checklist; they hav
 - Rows only as tall as their content; actions are pills that hug their label; a row with an explanation has a bold label, dim-gold text and a thin rule at its left.
 - The old "Reset the 白い熊 UI preferences" row is replaced by the two Maintenance actions.
 
-### App language
+#### App language
 
 - **"App language" is the first section and the first chip.** One row, "Language: …", opens the picker: 日本語 and English as two pinned pills with their flags, and "System default" in the box below.
 - The choice is this app's alone. The app's components run inside Termux's process, so the fork never changes the process-wide locale: 白い熊 Termux and the X applications keep their languages.
 - The choice is stored with the page's preferences (so it is exported), re-asserted at every start, and declared to the system for Android 13 and later.
 
-### Japanese — the whole app
+#### Japanese — the whole app
 
 - Upstream ships no translation. Every string is now Japanese as well: upstream's 108 strings and its choice lists, and the fork's 166 strings — 269 translatable strings in all.
 - Upstream uses some arrays both for a choice list's labels and for the values it stores (`native`, `no action`, `top`). Translating those arrays would change what is stored, so their labels are translated where they are shown instead, and the stored values stay upstream's.
@@ -92,24 +103,26 @@ The new screens are compared in the code against the theme's checklist; they hav
 - The fork's strings are generated in both languages from one table (`tools/shiroikuma/gen_strings.py`); `tools/shiroikuma/check_ja.py` compares every key set and placeholder, and `buildFork` refuses to build on a gap.
 - Left in English: the two messages the `termux-x11` command prints in the terminal, and "sec" / "min" in one summary.
 
-### Under the hood
+#### Under the hood
 
 - Six marked lines in four upstream source files: one in `LorieApp` that installs the painter, five `Toast.makeText` calls redirected to the themed toast. No upstream layout, style, drawable or string was edited.
 - `androidx.appcompat:appcompat:1.6.1` is added from the fork's own Gradle script, for the per-app language.
 - The fork's layouts and styles carry no colour; the one that remains is the black window ground the platform draws before any code runs.
 
-### The two artefacts
+#### The two artefacts
 
 - **`shiroikuma-termux-x11_1.03.01+2026-11-23.00-59.g24ce2076+009_sharedUid.apk`** — the signed release build of the `sharedUid` flavour, one universal APK for all four ABIs, `versionCode 150009`; installs over `+008` in place.
 - **`shiroikuma-termux-x11_1.03.01+2026-11-23.00-59.g24ce2076+009_termux-x11-nightly.deb`** — the companion package (the `termux-x11` command and its loader, built against this fork's certificate). Its internal Debian version is still `1.03.01-0`, so `dpkg -i` replaces the installed one in place; keep `apt-mark hold termux-x11-nightly` set so `pkg upgrade` cannot swap in upstream's loader, which refuses this app's signature.
 
 ---
 
-## 白い熊 Termux X11 `1.03.01+2026-11-23.00-59.g24ce2076+008` — 2026-11-29
+## 1.03.01+2026-11-23.00-59.g24ce2076+008 — 2026-11-29
+
+### 白い熊 Termux X11
 
 **Upstream sync.** Built on upstream `termux/termux-x11`, branch `master`, commit [`24ce2076`](https://github.com/termux/termux-x11/commit/24ce2076) (2026-11-23 00:59 UTC — *build(deps): bump gradle-wrapper from 9.9.1 to 9.9.2*), upstream version literal `1.03.01`, `versionCode 15` — both unchanged, so the build counter simply continues (`versionCode 150008`). Sixty-seven new upstream commits, the largest sync so far: the renderer moved into the X server process, the cursor got a surface of its own, X displays can open as separate Android windows, and upstream's own nightly became a release build. Four submodules moved (xserver 21.1.26, libX11 1.8.14, libXfont 2.0.9, xorgproto 2026.1).
 
-### The fork's own layer
+#### The fork's own layer
 
 No fork feature changed in this release; every customization was re-verified after the rebase.
 
@@ -135,7 +148,7 @@ No fork feature changed in this release; every customization was re-verified aft
   variant, so the `termux-x11` command keeps naming 白い熊 Termux X11 and this repository's releases
   page.
 
-### The two artefacts
+#### The two artefacts
 
 - **`shiroikuma-termux-x11_1.03.01+2026-11-23.00-59.g24ce2076+008_sharedUid.apk`** — the signed
   release build of the `sharedUid` flavour, one universal APK for all four ABIs, `versionCode 150008`;
@@ -147,7 +160,7 @@ No fork feature changed in this release; every customization was re-verified aft
   `apt-mark hold termux-x11-nightly` set so `pkg upgrade` cannot swap in upstream's loader, which
   refuses this app's signature.
 
-### Upstream since `0e1ebb4c` (67 commits)
+### Upstream Termux:X11 0e1ebb4c..24ce2076 (67 commits)
 
 **Rendering**
 
@@ -239,11 +252,13 @@ No fork feature changed in this release; every customization was re-verified aft
 
 ---
 
-## 白い熊 Termux X11 `1.03.01+2026-10-01.03-18.g0e1ebb4c+007` — 2026-10-02
+## 1.03.01+2026-10-01.03-18.g0e1ebb4c+007 — 2026-10-02
+
+### 白い熊 Termux X11
 
 **Upstream sync.** Built on upstream `termux/termux-x11`, branch `master`, commit [`0e1ebb4c`](https://github.com/termux/termux-x11/commit/0e1ebb4c) (2026-10-01 03:18 UTC — *build(deps): bump gradle/actions from 6.3.0 to 6.4.0*), upstream version literal `1.03.01`, `versionCode 15` — both unchanged, so the build counter simply continues (`versionCode 150007`). Eight new upstream commits; one of them touches `TermuxX11ExtraKeys.java`, the file that carries this fork's long-press hook, but in separate hunks — the fork's eleven commits rebased with **no conflict**. No submodule gitlink moved and no `cpp/patches/*.patch` changed.
 
-### The fork's own layer
+#### The fork's own layer
 
 No fork source changed in this release; every customization was re-verified after the rebase.
 
@@ -255,7 +270,7 @@ No fork source changed in this release; every customization was re-verified afte
   long press no longer shares the key with a popup gesture. A layout you have customized yourself is
   untouched — only the default moved.
 
-### The two artefacts
+#### The two artefacts
 
 - **`shiroikuma-termux-x11_1.03.01+2026-10-01.03-18.g0e1ebb4c+007_sharedUid.apk`** — the signed
   release build of the `sharedUid` flavour, one universal APK for all four ABIs, `versionCode 150007`;
@@ -266,7 +281,19 @@ No fork source changed in this release; every customization was re-verified afte
   keep `apt-mark hold termux-x11-nightly` set so `pkg upgrade` cannot swap in upstream's loader, which
   refuses this app's signature.
 
-### Upstream since `9c23bd3b` (8 commits)
+#### Build pipeline
+
+- The Gradle 9.8.0 wrapper builds this fork unchanged: `lorie-app/shiroikuma.gradle`,
+  `gradle.properties` and every upstream build file needed nothing, and the version pin moved by
+  itself with the rebase.
+- The native build was incremental: `lorie.h`'s keycode table and `renderer.cpp` recompiled and
+  `libXlorie.so` relinked for all four ABIs, the X.Org submodules untouched.
+- The loader's build-time overrides were re-verified — `shell-loader/build.gradle` is still
+  upstream's byte for byte and still reads `signingConfigs.debug` for the certificate constant.
+
+---
+
+### Upstream Termux:X11 9c23bd3b..0e1ebb4c (8 commits)
 
 - **PASTE sends the clipboard as UTF-8 text** (`deb245e`). The PASTE extra key used to push the
   clipboard through Android's virtual-keyboard `KeyCharacterMap`, turning it into synthetic key
@@ -289,23 +316,13 @@ No fork source changed in this release; every customization was re-verified afte
 - **Dependencies** (Dependabot): Gradle wrapper 9.7.1 → 9.8.0, `androidx.annotation` 1.10.0 → 1.11.0
   (the shell-loader stub), `gradle/actions` 6.3.0 → 6.4.0 (CI only).
 
-### Build pipeline
+## 1.03.01+2026-09-25.09-49.g9c23bd3b+006 — 2026-09-26
 
-- The Gradle 9.8.0 wrapper builds this fork unchanged: `lorie-app/shiroikuma.gradle`,
-  `gradle.properties` and every upstream build file needed nothing, and the version pin moved by
-  itself with the rebase.
-- The native build was incremental: `lorie.h`'s keycode table and `renderer.cpp` recompiled and
-  `libXlorie.so` relinked for all four ABIs, the X.Org submodules untouched.
-- The loader's build-time overrides were re-verified — `shell-loader/build.gradle` is still
-  upstream's byte for byte and still reads `signingConfigs.debug` for the certificate constant.
-
----
-
-## 白い熊 Termux X11 `1.03.01+2026-09-25.09-49.g9c23bd3b+006` — 2026-09-26
+### 白い熊 Termux X11
 
 **Upstream sync.** Built on upstream `termux/termux-x11`, branch `master`, commit [`9c23bd3b`](https://github.com/termux/termux-x11/commit/9c23bd3b) (2026-09-25 09:49 UTC — *fix(LorieApp.java): avoid duplicate linkToDeath registrations*), upstream version literal `1.03.01`, `versionCode 15` — both unchanged, so the build counter simply continues (`versionCode 150006`). Twenty-five new upstream commits, and for the first time since the fork began they **restructured a file this fork patches**: the notification and the broadcast receiver were moved out of `MainActivity` into the `Application` class, which was then renamed `LorieApp`. The fork's eight commits rebased with exactly one conflict, resolved by porting our change to its new home rather than by re-applying the old diff — see below. No submodule gitlink moved and no `cpp/patches/*.patch` changed, so only upstream's own `cpp/lorie/` sources recompiled.
 
-### The fork's own layer
+#### The fork's own layer
 
 Two source lines of ours moved or appeared; no fork feature changed behaviour.
 
@@ -334,7 +351,7 @@ Two source lines of ours moved or appeared; no fork feature changed behaviour.
   what this fork's own `ShiroikumaUiTheme` has always been, so the UI page and the X window now
   agree on their base theme by construction rather than by coincidence.
 
-### The two artefacts
+#### The two artefacts
 
 - **`shiroikuma-termux-x11_1.03.01+2026-09-25.09-49.g9c23bd3b+006_sharedUid.apk`** — the signed
   release build of the `sharedUid` flavour, one universal APK for all four ABIs, `versionCode 150006`;
@@ -345,7 +362,20 @@ Two source lines of ours moved or appeared; no fork feature changed behaviour.
   keep `apt-mark hold termux-x11-nightly` set so `pkg upgrade` cannot swap in upstream's loader, which
   refuses this app's signature.
 
-### Upstream since `a7ae7819` (25 commits)
+#### Build pipeline
+
+- Nothing changed in `lorie-app/shiroikuma.gradle`, `gradle.properties` or any upstream build file;
+  the version pin moved by itself with the rebase. Upstream landed no Gradle, AGP, wrapper or CI
+  commits in this range, so there was no Gradle-side conflict to resolve at all.
+- The native build was incremental: `renderer.cpp`, `cmdentrypoint.cpp` and `InputXKB.c` recompiled
+  and `libXlorie.so` relinked for all four ABIs, the X.Org submodules untouched.
+- The loader's build-time overrides were re-verified after the rebase — `shell-loader/build.gradle`
+  is still upstream's byte for byte, still reads `signingConfigs.debug` for the certificate constant,
+  and its generated `BuildConfig` still carries this fork's name and `/releases` link.
+
+---
+
+### Upstream Termux:X11 a7ae7819..9c23bd3b (25 commits)
 
 The largest batch the fork has carried so far, and the only one to touch the app's own structure.
 Nothing in it touches the build, the packaging or the sixteen X.Org submodules.
@@ -405,25 +435,14 @@ Nothing in it touches the build, the packaging or the sixteen X.Org submodules.
 - **Docs** (`051f2e1`): the README's kill recipe is `pkill -f termux-x11`, since the bare form does
   not match the full process name.
 
-### Build pipeline
+## 1.03.01+2026-09-16.05-25.ga7ae7819+005 — 2026-09-16
 
-- Nothing changed in `lorie-app/shiroikuma.gradle`, `gradle.properties` or any upstream build file;
-  the version pin moved by itself with the rebase. Upstream landed no Gradle, AGP, wrapper or CI
-  commits in this range, so there was no Gradle-side conflict to resolve at all.
-- The native build was incremental: `renderer.cpp`, `cmdentrypoint.cpp` and `InputXKB.c` recompiled
-  and `libXlorie.so` relinked for all four ABIs, the X.Org submodules untouched.
-- The loader's build-time overrides were re-verified after the rebase — `shell-loader/build.gradle`
-  is still upstream's byte for byte, still reads `signingConfigs.debug` for the certificate constant,
-  and its generated `BuildConfig` still carries this fork's name and `/releases` link.
-
----
-
-## 白い熊 Termux X11 `1.03.01+2026-09-16.05-25.ga7ae7819+005` — 2026-09-16
+### 白い熊 Termux X11
 
 **Upstream sync.** Built on upstream `termux/termux-x11`, branch `master`, commit
 [`a7ae7819`](https://github.com/termux/termux-x11/commit/a7ae7819) (2026-09-16 05:25 UTC — *fix(InputEventSender.java): track touch IDs and send historical coordinates*), upstream version literal `1.03.01`, `versionCode 15` — both unchanged, so the build counter simply continues (`versionCode 150005`). The fork's six commits were rebased onto the three new upstream commits without a conflict: upstream touched only `activity.cpp`, `LorieView.java` and `InputEventSender.java`, none of which this fork patches, so the file sets did not intersect at all. No submodule gitlink moved, and **no fork feature changed** in this release — it exists to carry upstream's input fixes below.
 
-### The two artefacts
+#### The two artefacts
 
 - **`shiroikuma-termux-x11_1.03.01+2026-09-16.05-25.ga7ae7819+005_sharedUid.apk`** — the signed
   release build of the `sharedUid` flavour, one universal APK for all four ABIs, `versionCode 150005`;
@@ -434,7 +453,15 @@ Nothing in it touches the build, the packaging or the sixteen X.Org submodules.
   keep `apt-mark hold termux-x11-nightly` set so `pkg upgrade` cannot swap in upstream's loader, which
   refuses this app's signature.
 
-### Upstream since `9df6ca26` (3 commits)
+#### Build pipeline
+
+- Nothing changed in `lorie-app/shiroikuma.gradle`; the version pin moved by itself with the rebase.
+- No `cpp/patches/*.patch` changed in this sync, so the submodule-reset dance recorded under `+004`
+  was not needed: only upstream's own `cpp/lorie/activity.cpp` recompiled, across the four ABIs.
+
+---
+
+### Upstream Termux:X11 9df6ca26..a7ae7819 (3 commits)
 
 All three are fixes by the upstream maintainer, landed the same morning; the batch is entirely
 input- and connection-side, with nothing touching the build, the packaging or the X.Org submodules.
@@ -457,20 +484,14 @@ input- and connection-side, with nothing touching the build, the packaging or th
   every surrogate pair — emoji and the rarer CJK planes — into two lone halves that are not valid
   UTF-8 on their own.
 
-### Build pipeline
+## 1.03.01+2026-09-15.13-25.g9df6ca26+004 — 2026-09-15
 
-- Nothing changed in `lorie-app/shiroikuma.gradle`; the version pin moved by itself with the rebase.
-- No `cpp/patches/*.patch` changed in this sync, so the submodule-reset dance recorded under `+004`
-  was not needed: only upstream's own `cpp/lorie/activity.cpp` recompiled, across the four ABIs.
-
----
-
-## 白い熊 Termux X11 `1.03.01+2026-09-15.13-25.g9df6ca26+004` — 2026-09-15
+### 白い熊 Termux X11
 
 **Upstream sync.** Built on upstream `termux/termux-x11`, branch `master`, commit
 [`9df6ca26`](https://github.com/termux/termux-x11/commit/9df6ca26) (2026-09-15 13:25 UTC — *fix(InitOutput.c): compare Present pixmap height with screen height*), upstream version literal `1.03.01`, `versionCode 15` — both unchanged, so the build counter simply continues (`versionCode 150004`). The fork's four commits were rebased onto the twelve new upstream commits without a conflict, and **no fork feature changed** in this release: it exists to carry upstream's fixes below. (`+003` was built from submodule trees still holding the previous `xserver.patch` — see *Build pipeline* — and was neither delivered nor released.)
 
-### The two artefacts
+#### The two artefacts
 
 - **`shiroikuma-termux-x11_1.03.01+2026-09-15.13-25.g9df6ca26+004_sharedUid.apk`** — the signed
   release build of the `sharedUid` flavour, one universal APK for all four ABIs, `versionCode 150004`;
@@ -481,7 +502,20 @@ input- and connection-side, with nothing touching the build, the packaging or th
   keep `apt-mark hold termux-x11-nightly` set so `pkg upgrade` cannot swap in upstream's loader, which
   refuses this app's signature.
 
-### Upstream since `53f84373` (12 commits)
+#### Build pipeline
+
+- Nothing changed in `lorie-app/shiroikuma.gradle`; the version pin moved by itself with the rebase.
+- Recorded for the next sync: upstream applies `cpp/patches/*.patch` **in place** into the submodule
+  working trees at CMake configure time with `patch -N`, which cannot upgrade a tree that already
+  carries the previous version of a patch — GNU `patch` sees the later hunks as "previously applied"
+  and skips the whole file, the new hunk included. After a sync that changes a patch, the submodule
+  trees must be reset to their gitlinks (`git submodule foreach 'git checkout -- .'`) and
+  `lorie/.cxx` removed before building. `+004` was built that way; `+003`, built before the reset,
+  lacked the Present wait-fence fix and was set aside.
+
+---
+
+### Upstream Termux:X11 53f84373..9df6ca26 (12 commits)
 
 - **X server — Present:** the wait-fence callback now disarms itself before calling `re_execute()`,
   so `miSyncTriggerFence()`'s restart-scan can no longer fire the same trigger over and over
@@ -508,25 +542,14 @@ input- and connection-side, with nothing touching the build, the packaging or th
   process. Directly relevant here, since this fork ships only that flavour.
 - **Dependencies:** `kotlin-stdlib-jdk8` 2.4.10 → 2.4.20.
 
-### Build pipeline
+## 1.03.01+2026-09-10.23-47.g53f84373+002 — 2026-09-13
 
-- Nothing changed in `lorie-app/shiroikuma.gradle`; the version pin moved by itself with the rebase.
-- Recorded for the next sync: upstream applies `cpp/patches/*.patch` **in place** into the submodule
-  working trees at CMake configure time with `patch -N`, which cannot upgrade a tree that already
-  carries the previous version of a patch — GNU `patch` sees the later hunks as "previously applied"
-  and skips the whole file, the new hunk included. After a sync that changes a patch, the submodule
-  trees must be reset to their gitlinks (`git submodule foreach 'git checkout -- .'`) and
-  `lorie/.cxx` removed before building. `+004` was built that way; `+003`, built before the reset,
-  lacked the Present wait-fence fix and was set aside.
-
----
-
-## 白い熊 Termux X11 `1.03.01+2026-09-10.23-47.g53f84373+002` — 2026-09-13
+### 白い熊 Termux X11
 
 **First public release.** Built on upstream `termux/termux-x11`, branch `master`, commit
 [`53f84373`](https://github.com/termux/termux-x11/commit/53f84373) (2026-09-10 23:47 UTC — *fix(TouchInputHandler): preserve batched relative mouse movement*), upstream version literal `1.03.01`, `versionCode 15`. Everything below is added on top of stock. (`+001` was the build of the identity layer alone — icon, name, links — and was superseded on the phone before publishing; it was never released.)
 
-### The two artefacts, and why the `.deb` is not optional
+#### The two artefacts, and why the `.deb` is not optional
 
 - **`shiroikuma-termux-x11_1.03.01+2026-09-10.23-47.g53f84373+002_sharedUid.apk`** — the signed
   release build of the `sharedUid` flavour, one universal APK for all four ABIs (`arm64-v8a`,
@@ -545,7 +568,7 @@ input- and connection-side, with nothing touching the build, the packaging or th
   Its internal Debian version stays upstream's `1.03.01-0`, so it replaces the stock package in
   place; its `Homepage:` names this repository.
 
-### Major features
+#### Major features
 
 - **`sharedUid` flavour only, as a signed release build.** Upstream's nightly ships both flavours as
   debug builds; this fork builds and ships exclusively `sharedUid` (`sharedUserId="com.termux"`,
@@ -574,7 +597,7 @@ input- and connection-side, with nothing touching the build, the packaging or th
   `BuildConfig.VERSION_NAME` is overridden through AGP's variant API from `lorie-app/shiroikuma.gradle`,
   so the screen and the APK always agree and the row names the exact upstream commit in use.
 
-### UI & theming
+#### UI & theming
 
 - **House look for the page** (`ShiroikumaUiTheme`, `shiroikuma_styles.xml`): black ground, yellow
   `#FFFF00` ink, dim `#C8C800` summaries, warning red `#FFFF5252`; yellow-tinted switches and
@@ -595,7 +618,7 @@ input- and connection-side, with nothing touching the build, the packaging or th
 - No appearance sections and no re-theming of the X window or of upstream's preference screen —
   deliberately; deeper theming only on request.
 
-### Backup & automation
+#### Backup & automation
 
 - **Export / Import panel** (`ExportImportPanel`, a port of raikidoban's): a bordered box with a
   centred title and dim description; a tappable **export-directory box** — red while unset, yellow
@@ -682,7 +705,7 @@ input- and connection-side, with nothing touching the build, the packaging or th
   応用管理 after an automated restore stops Termux's process too — inherent to upstream's `sharedUid`
   design.
 
-### Identity & packaging
+#### Identity & packaging
 
 - **App name `白い熊 Termux X11`**: the `TERMUX_X11_APP_NAME` ENTITY in `strings.xml` (launcher label,
   notification channel name *and id*, notification title — `buildNotification` now reads
@@ -711,7 +734,7 @@ input- and connection-side, with nothing touching the build, the packaging or th
 - **README**: the fork's story on top; upstream's manual kept verbatim beneath it, so the in-app HELP
   anchor keeps resolving.
 
-### Build pipeline
+#### Build pipeline
 
 - **`lorie-app/shiroikuma.gradle`**, applied by the single added last line of `lorie-app/build.gradle`
   — everything of ours in the build lives there, so upstream's Gradle files stay byte-identical apart
@@ -754,7 +777,7 @@ input- and connection-side, with nothing touching the build, the packaging or th
 - **Icon generator** `tools/icon/emit_launcher.py` — emits the SVG source and the whole mipmap set
   from one geometry description.
 
-### Upstream files touched (the whole list)
+#### Upstream files touched (the whole list)
 
 `lorie-app/build.gradle` (one `apply` line) · `lorie-app/src/sharedUid/AndroidManifest.xml` (four
 components) · `lorie/src/main/AndroidManifest.xml` (label, permission, components, meta-data,
