@@ -17,6 +17,42 @@ tip, not tags (Termux:X11 has no releases), and the version string pins that com
 
 ---
 
+## 白い熊 Termux X11 `1.03.01+2026-12-07.21-47.gaaccb557+010` — 2026-12-08
+
+**Upstream sync.** Built on upstream `termux/termux-x11`, branch `master`, commit [`aaccb557`](https://github.com/termux/termux-x11/commit/aaccb557) (2026-12-07 21:47 UTC — *fix(shell-loader): keep the am broadcast arguments out of the loader binary*), upstream version literal `1.03.01`, `versionCode 15` (`versionCode 150010`). 21 upstream commits since `+009`; the large one replaces the Java loader behind the `termux-x11` command with a native program.
+
+**Install both artefacts of this release together.** The new app and the new `termux-x11` command are made for each other; the companion package of an earlier release belongs to the earlier app.
+
+### Upstream since `24ce2076`
+
+- **The `termux-x11` command is a native program.** The Java loader, its `loader.apk` and the two wrapper scripts are gone. The new loader checks the installed app's signing certificate and starts the X server through `lorieMain()` in the app's own `libXlorie`, with no Java VM to spin up in the usual case; `app_process` remains the fallback for an app without that entry.
+- **`termux-x11-preference` is the same program under a second name**, and it no longer hangs when the app's activity is not running.
+- **A binder transport chosen by probing.** `libXlorie` reaches the activity through `libbinder_ndk`, `libbinder` or an in-process Java VM; `--probe` tries each with a stand-in binder and caches the first that works. `--client-info` prints the APK path and the recorded start and preference broadcasts for native programs to replay.
+- **The certificate check compares the certificate itself**, embedded in the loader at compile time, instead of a hash of it.
+- **The companion package carries the loader for all four ABIs**; its post-install script moves the one for the device to `bin/termux-x11`, links `termux-x11-preference` to it and removes the rest.
+- **Fix: a killed X server no longer keeps the next one from drawing** on Android 12 and later — the window's previous producer is disconnected before the new one connects.
+- **Fix: the frame drawn into a buffer of the old size is redrawn after a resize.**
+- **Fix: activity callbacks are bound to the main looper.**
+- **Fix: `CmdEntryPoint` exits without running static destructors**, which could crash the JIT thread on Android 10.
+- **The cursor is drawn through `android::Surface`** instead of `ImageWriter` below Android 10.
+- **Better crash reports**: `libXlorie.so` embeds MiniDebugInfo, so tombstones of the stripped library show function names. The library exports only `JNI_OnLoad`.
+- Internal: renderer-only state moved out of the memory shared with the activity (the shared state now has one layout in 32- and 64-bit processes); X-server-only and activity-only sources split into their own directories.
+- Build: upstream's other flavour is renamed from `standalone` to `default` and its APKs are named by flavour instead of "universal"; a top-level `CMakeLists.txt` builds the loader without Gradle; Gradle wrapper 9.9.3, Kotlin stdlib 2.5.0.
+
+### The fork's own layer
+
+No fork feature changed in this release; every customization was re-verified after the rebase. Two things had to follow the new loader:
+
+- **The loader's certificate.** Upstream's loader reads the certificate out of a JKS-format keystore at compile time, and the keystore of the `com.termux` family is PKCS12. The fork's Gradle script now copies the public certificate into a certificate-only JKS file under `lorie-app/build/` and hands that to the loader build. The family keystore is not converted or modified, no private key is copied, and upstream's `shell-loader/build.gradle` stays byte-identical. The loader of this release embeds certificate `50b47e8f…76319604`, the one that signs the APK.
+- **The loader's two messages.** "Application is not found" and "Signature verification … failed" used to be build constants the fork overrode from its own script; they are literals in `shell-loader/src/main/c/loader.cpp` now, so the fork's name and releases page are written there — three marked lines — and the override is removed.
+
+### The two artefacts
+
+- **`shiroikuma-termux-x11_1.03.01+2026-12-07.21-47.gaaccb557+010_sharedUid.apk`** — the signed release build of the `sharedUid` flavour, one APK for all four ABIs, `versionCode 150010`; it upgrades an installed 白い熊 Termux X11 in place.
+- **`shiroikuma-termux-x11_1.03.01+2026-12-07.21-47.gaaccb557+010_termux-x11-nightly.deb`** — the companion package: the native `termux-x11` command, built against this fork's certificate. Install it in Termux with `dpkg -i` and keep it with `apt-mark hold termux-x11-nightly`; the stock package refuses this app.
+
+---
+
 ## 白い熊 Termux X11 `1.03.01+2026-11-23.00-59.g24ce2076+009` — 2026-11-29
 
 Built on the same upstream commit as `+008`: `termux/termux-x11`, branch `master`, commit [`24ce2076`](https://github.com/termux/termux-x11/commit/24ce2076) (2026-11-23 00:59 UTC), upstream version literal `1.03.01`, `versionCode 15` (`versionCode 150009`). Nothing changed upstream; this release is the fork's own work: **the black-yellow theme on every surface with every colour settable, an app language of its own, and a Japanese translation of the whole app.**
