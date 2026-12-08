@@ -17,12 +17,26 @@ number of its own that rises by one with every build. Signed builds live on the
 
 ---
 
-## Unreleased
+## 1.03.01+2026-12-07.21-47.gaaccb557+011 — 2026-12-08
 
 ### 白い熊 Termux X11
 
-- The version code is a plain number of its own (`FORK_VERSION_CODE`, from `150011`), raised by one with every build; the build counter restarts at `+000` on every new upstream base; `buildFork` refuses to overwrite a build already in `~/tmp`.
-- This changelog is now `CHANGELOG-shiroikuma.md`.
+**A build-pipeline release; the app and the companion package are unchanged from `+010`.** Built on the same upstream base, [`aaccb557`](https://github.com/termux/termux-x11/commit/aaccb557). It installs over `+010` as an ordinary update (version code `150011` after `150010`).
+
+- **Version code of its own.** The version code is now a plain number, `FORK_VERSION_CODE` in `gradle.properties` (`150011` for this build), raised by one with every build and never reset. It is no longer computed as upstream's code × 10000 + N, and the `LAST_BUILT_VERSION_CODE` floor and its guard are gone.
+- **Build counter per upstream base.** `+NNN` now starts again at `+000` whenever a sync moves the `.g<sha>` pin; within one base it rises by one with every build.
+- **No build is ever overwritten.** `buildFork` refuses to run when the APK or `.deb` name it would write already exists in `~/tmp`. It checks before the native build starts and again before copying.
+- **Changelog renamed.** `CHANGELOG.md` is now `CHANGELOG-shiroikuma.md`. Every section now lists our changes first (`### 白い熊 Termux X11`) and upstream's after them (`### Upstream Termux:X11 <old>..<new>`). No text was lost; the README links to the new file.
+- **Repository housekeeping.** The repository's own agent skills (`build-apk`, `upstream-new-version`) are retired in favour of the shared fork procedures, and `CLAUDE.md` is updated to match.
+
+### The two artefacts
+
+- `shiroikuma-termux-x11_1.03.01+2026-12-07.21-47.gaaccb557+011_sharedUid.apk` — the app (four ABIs, signed with the `com.termux` family key).
+- `shiroikuma-termux-x11_1.03.01+2026-12-07.21-47.gaaccb557+011_termux-x11-nightly.deb` — the companion package with the native loader that accepts this signature. Install it in Termux with `dpkg -i` and keep it with `apt-mark hold termux-x11-nightly`.
+
+### Upstream Termux:X11 aaccb557..aaccb557
+
+Nothing new: the same upstream base as `+010`.
 
 ## 1.03.01+2026-12-07.21-47.gaaccb557+010 — 2026-12-08
 
