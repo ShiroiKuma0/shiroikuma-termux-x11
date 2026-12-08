@@ -17,6 +17,16 @@ number of its own that rises by one with every build. Signed builds live on the
 
 ---
 
+## Unreleased
+
+### 白い熊 Termux X11
+
+- **Synced onto upstream [`aa6ae9b6`](https://github.com/termux/termux-x11/commit/aa6ae9b) (2026-12-08).** The rebase was clean; nothing of ours changed. The build counter starts again at `+000` on the new base.
+
+### Upstream Termux:X11 aaccb557..aa6ae9b6 (1 commit)
+
+- **Mouse cursor on Android 16 (API 36).** `aa6ae9b` — *fix(lorie): keep the SurfaceControl handle of a Surface read over libbinder.* The native side now passes the `SurfaceControl` handle along when it wraps a Surface received over libbinder, so `ASurfaceControl_createFromWindow` can create the cursor layer on API 36. Older Android versions are unaffected.
+
 ## 1.03.01+2026-12-07.21-47.gaaccb557+011 — 2026-12-08
 
 ### 白い熊 Termux X11
