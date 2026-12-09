@@ -10,7 +10,7 @@ A fork of [Termux:X11](https://github.com/termux/termux-x11) (`termux/termux-x11
 
 Installs **over** the stock Termux:X11 (app id `com.termux.x11` kept so the Termux package ecosystem keeps working); the whole family — Termux, Termux API, Termux X11, Termux GUI and 白い熊 GNU Emacs — shares Android UID `com.termux` and is signed with one key, so every member must come from these forks.
 
-**📥 Latest release: [`1.03.01+2026-12-08.13-01.g4caafe89+000`](https://github.com/ShiroiKuma0/shiroikuma-termux-x11/releases/latest)** — [all releases & downloads »](https://github.com/ShiroiKuma0/shiroikuma-termux-x11/releases) · [changelog »](CHANGELOG-shiroikuma.md)
+**📥 Latest release: [`1.03.01+2026-12-08.21-54.g1a7f6db7+000`](https://github.com/ShiroiKuma0/shiroikuma-termux-x11/releases/latest)** — [all releases & downloads »](https://github.com/ShiroiKuma0/shiroikuma-termux-x11/releases) · [changelog »](CHANGELOG-shiroikuma.md)
 
 </div>
 
@@ -85,7 +85,7 @@ Five apps share Android UID `com.termux` — [shiroikuma-termux](https://github.
 ## 🔢 A version that names the upstream commit
 
 Termux:X11 has no releases — its `nightly` tag moves with every `master` commit while the literal `1.03.01` stands still for months. This fork rebases `custom` onto every upstream commit and pins the base in the version:
-`<upstream version>+<upstream base date>.<HH-MM>.g<sha8>+<NNN>`, e.g. `1.03.01+2026-12-08.13-01.g4caafe89+000` — upstream `4caafe89` committed 2026-12-08 13:01 UTC, our first build on that base. The counter `NNN` starts again at `000` on every new base; the `versionCode` is a plain number of its own that rises by one with every build and is never reset, so an update is never a downgrade.
+`<upstream version>+<upstream base date>.<HH-MM>.g<sha8>+<NNN>`, e.g. `1.03.01+2026-12-08.21-54.g1a7f6db7+000` — upstream `1a7f6db7` committed 2026-12-08 21:54 UTC, our first build on that base. The counter `NNN` starts again at `000` on every new base; the `versionCode` is a plain number of its own that rises by one with every build and is never reset, so an update is never a downgrade.
 
 ---
 
