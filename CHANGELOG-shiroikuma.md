@@ -17,6 +17,21 @@ number of its own that rises by one with every build. Signed builds live on the
 
 ---
 
+## Unreleased
+
+### 白い熊 Termux X11
+
+- **Synced onto upstream [`1a7f6db`](https://github.com/termux/termux-x11/commit/1a7f6db) (2026-12-08).** The build counter starts again at `+000` on the new base; the version code goes on rising.
+- **The release build takes the default Android R8 rules**, as upstream's debug build does since `9574fb8`. Upstream's fix is in its debug build type; ours is the release type, configured in `shiroikuma.gradle`, so the fix is repeated there.
+- **The loader's new "did not respond" message names 白い熊 Termux X11**, and the "lookup did not finish" message keeps our name with upstream's new 10 seconds (the one conflict of the rebase).
+
+### Upstream Termux:X11 4caafe89..1a7f6db (6 commits)
+
+- **Fix: no crash when the activity's state is restored** after Android destroyed it in the background — the default Android R8 rules are applied (`9574fb8`).
+- **Fix: the loader no longer hangs.** `CmdEntryPoint --client-info`, `am broadcast` and the package path lookup are read with a 10 s timeout, the transport probes get an alarm; a hung child is killed and the hang is reported. The package lookup waited 30 s before (`ad3d4e8`).
+- **Fix: fatal X server errors are logged to logcat with their arguments** (`1a7f6db`).
+- **Internal: the renderer and the server start no longer need a JVM.** The renderer takes an `ANativeWindow` without the `Surface` it came from, and the X server is started and the activity served through JNI-free functions (`8f39f68`, `b1e51f2`, `ad6eea6`).
+
 ## 1.03.01+2026-12-08.13-01.g4caafe89+000 — 2026-12-09
 
 ### 白い熊 Termux X11

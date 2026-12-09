@@ -416,7 +416,7 @@ static size_t readAll(int fd, char *buffer, size_t size) {
 }
 
 static const char appNotResponding[] =
-        "Termux:X11 application did not respond in 10 seconds.\n"
+        "白い熊 Termux X11 application did not respond in 10 seconds.\n" // shiroikuma fork: our name
         "Starting it through app_process or am hung, please try again.\n";
 
 /* Reads the output of the child until it ends or stays silent for 10 s, then kills and reaps the child; returns its wait status, -1 after the timeout */
