@@ -17,6 +17,28 @@ number of its own that rises by one with every build. Signed builds live on the
 
 ---
 
+## 1.03.01+2026-12-14.00-57.g542fcea8+000 — 2026-12-14
+
+### 白い熊 Termux X11
+
+**An upstream sync: a faster path for clients that render in RGBA, and two fixes.** It installs over `1.03.01+2026-12-08.21-54.g1a7f6db7+000` as an ordinary update (version code `150015` after `150014`).
+
+- **Synced onto upstream [`542fcea`](https://github.com/termux/termux-x11/commit/542fcea) (2026-12-14).** The build counter starts again at `+000` on the new base; the version code goes on rising. The rebase had no conflict, and nothing of ours changed.
+
+### The two artefacts
+
+- `shiroikuma-termux-x11_1.03.01+2026-12-14.00-57.g542fcea8+000_sharedUid.apk` — the app (four ABIs, signed with the `com.termux` family key).
+- `shiroikuma-termux-x11_1.03.01+2026-12-14.00-57.g542fcea8+000_termux-x11-nightly.deb` — the companion package with the native loader that accepts this signature. **Install it together with the APK:** one half of the linker-environment fix is in this package. In Termux: `dpkg -i` it and keep it with `apt-mark hold termux-x11-nightly`.
+
+### Upstream Termux:X11 1a7f6db..542fcea (4 commits)
+
+- **Feature: a DRI3 modifier for buffers with RGBA content.** A client that renders in R, G, B, A byte order hands its buffers to the X server as they are; the server swaps red and blue only for the region the CPU touches and avoids pixman's conversion paths in Render where it can (`11f98a5`).
+- **Fix: `app_process` and `am` are started with a clean linker environment** — without `LD_LIBRARY_PATH` and `LD_PRELOAD`, so Termux's libraries no longer reach the system binaries the loader starts. In the app and in the companion package (`99b146a`).
+- **Fix: a socket file that cannot be removed is reported.** When a stale `/tmp/.X11-unix/X<n>` belongs to another user, the server says so and suggests removing it as that user or taking another display number (`5fb3fe4`).
+- **Dependency: Gradle wrapper 9.9.3 → 9.9.4** (`542fcea`).
+
+---
+
 ## 1.03.01+2026-12-08.21-54.g1a7f6db7+000 — 2026-12-09
 
 ### 白い熊 Termux X11
