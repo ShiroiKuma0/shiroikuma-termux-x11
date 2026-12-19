@@ -17,6 +17,20 @@ number of its own that rises by one with every build. Signed builds live on the
 
 ---
 
+## Unreleased
+
+### 白い熊 Termux X11
+
+**An upstream sync with no change to the app.** It installs over `1.03.01+2026-12-14.00-57.g542fcea8+000` as an ordinary update (version code `150016` after `150015`).
+
+- **Synced onto upstream [`7075679`](https://github.com/termux/termux-x11/commit/7075679) (2026-12-15).** The build counter starts again at `+000` on the new base; the version code goes on rising. The rebase had no conflict, and nothing of ours changed.
+
+### Upstream Termux:X11 542fcea8..70756790 (1 commit)
+
+- **CI:** Dependabot raised `gradle/actions` from 6.4.1 to 6.5.0 in upstream's debug-build workflow ([`7075679`](https://github.com/termux/termux-x11/commit/7075679)). It touches no part of the app.
+
+---
+
 ## 1.03.01+2026-12-14.00-57.g542fcea8+000 — 2026-12-14
 
 ### 白い熊 Termux X11
